@@ -63,12 +63,17 @@ input[type=text],input[type=email],input[type=password],textarea{width:100%;padd
 .cls button.on span{color:#dbeafe}
 .newc{display:grid;gap:8px}
 .empty{color:var(--mut);padding:30px;text-align:center}
+.apl{display:grid;gap:8px}
+.apl a{display:flex;align-items:center;gap:10px;padding:10px 12px;white-space:nowrap;border-radius:10px;color:#fff;font-weight:600;text-decoration:none}
+.apl a span{font-size:22px}.apl a i{margin-inline-start:auto;font-style:normal;font-size:12px;opacity:.85;font-weight:500}
+.apl a:hover{filter:brightness(1.08)}
 </style>
 <div id="app" hidden>
 <header class="bar"><h1>Öğretmen Paneli</h1><span class="mode" id="modeTag" hidden>Yerel mod</span><span class="who" id="who"></span><a href="index.html">Öğrenci girişi</a><button id="cikis">Çıkış</button></header>
 <div class="wrap">
   <aside class="side">
     <div class="card"><h3 style="margin:0 0 10px">Sınıflarım</h3><div class="cls" id="cls"></div></div>
+    <div class="card"><h3 style="margin:0 0 4px">Uygulamalar</h3><p style="margin:0 0 10px;color:var(--mut);font-size:13px">Öğretmen olarak açılır, kayıt tutulmaz.</p><div class="apl" id="apl"></div></div>
     <form class="card newc" id="newc"><h3 style="margin:0">Yeni sınıf</h3><input type="text" id="newName" placeholder="Ör. 1-A" maxlength="40" required><button class="b" type="submit">Oluştur</button></form>
   </aside>
 
@@ -228,7 +233,9 @@ $('gForm').onsubmit=async ev=>{ev.preventDefault();$('gErr').style.color='';$('g
  try{user=yeniMod?await T.kayitOl($('gE').value.trim(),$('gS').value):await T.giris($('gE').value.trim(),$('gS').value);await basla()}catch(x){$('gErr').textContent=hata(x)}$('gBtn').disabled=false};
 $('cikis').onclick=async()=>{clearInterval(timer);await T.cikis();location.reload()};
 
+function uygulamaListesi(){$('apl').innerHTML=UYGULAMALAR.map(a=>`<a href="${a.yol}" target="_blank" rel="noopener" style="background:${a.renk}"><span>${a.ikon}</span>${esc(a.ad)}<i>${a.seviyeler.length} seviye</i></a>`).join('')}
 async function basla(){
+ uygulamaListesi();
  $('giris').hidden=true;$('app').hidden=false;$('who').textContent=Kayit.mod==='yerel'?'':(user.email||'');$('modeTag').hidden=Kayit.mod!=='yerel';$('cikis').hidden=Kayit.mod==='yerel';
  try{classes=await T.siniflar(user.uid)}catch(e){classes=[];alertCard(hata(e))}
  classes.sort((a,b)=>(a.name||'').localeCompare(b.name||'','tr'));
