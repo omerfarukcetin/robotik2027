@@ -105,7 +105,14 @@ input[type=text]{width:100%;padding:10px 12px;border-radius:12px;border:2px soli
 .hudt div{background:#071528cc;border-radius:10px;padding:4px 10px;font-weight:800;font-size:15px}
 .hudt b{font-family:"Exo 2";font-size:19px;color:var(--acc);margin-inline-start:4px}
 #hArrow{position:absolute;top:52px;left:50%;font-size:34px;line-height:1;text-shadow:0 2px 4px #000;display:none;pointer-events:none}
-#msg{position:absolute;top:96px;left:50%;transform:translateX(-50%);color:#fff;font-weight:800;border-radius:10px;padding:6px 16px;display:none;font-size:18px;pointer-events:none;text-align:center}
+#coach{position:absolute;left:5%;top:64px;width:min(380px,42%);background:#071528e8;border:3px solid var(--acc);border-radius:16px;padding:10px 16px;display:grid;gap:4px;text-align:center;pointer-events:none}
+#coach b{font:800 clamp(18px,2.4vw,24px) "Exo 2";color:var(--acc)}
+#coach span{font-size:clamp(15px,1.8vw,18px);font-weight:700}
+#cK{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#cK kbd{font-size:18px;padding:2px 10px;background:#fff;color:#071528;border-radius:8px;font-weight:800;box-shadow:0 3px 0 #8a99ad}
+#coach.warn{border-color:var(--bad)}#coach.warn b{color:var(--bad)}
+#coach.good{border-color:var(--ok)}#coach.good b{color:var(--ok)}
+#msg{position:absolute;bottom:35%;left:50%;transform:translateX(-50%);color:#fff;font-weight:800;border-radius:10px;padding:6px 16px;display:none;font-size:18px;pointer-events:none;text-align:center}
 #pause{position:absolute;inset:0;background:#071528aa;display:none;place-items:center;font:800 28px "Exo 2";pointer-events:none}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;margin:10px 0}
@@ -313,7 +320,7 @@ const FLAPDEG=[0,10,20,30],FLAPCL=[0,.2,.35,.5];
 function newSim(){
   const q=new THREE.Quaternion();
   return {p:new THREE.Vector3(0,0,-25),v:new THREE.Vector3(),q,w:{p:0,r:0,y:0},thr:0,flap:1,gear:true,brake:false,assist:true,
-    onGround:true,airborne:false,crashed:false,landed:false,end:false,why:'',t:0,rings:RINGS.map(()=>false),ringCount:0,touch:null,lp:0,land:'',roll:0,
+    onGround:true,airborne:false,crashed:false,easy:true,landed:false,end:false,why:'',t:0,rings:RINGS.map(()=>false),ringCount:0,touch:null,lp:0,land:'',roll:0,
     alpha:0,beta:0,V:0,vs:0,bank:0,pitch:0,hdg:0,stall:false,maxAlt:0,msg:'',msgT:0};
 }
 const _X=window.THREE?new THREE.Vector3(1,0,0):null,_Z=window.THREE?new THREE.Vector3(0,0,1):null;
@@ -355,6 +362,7 @@ function simStep(s,c,dt){
     if(s.assist)tP+=(1/Math.max(.5,Math.cos(bank))-1)*.9*fac;
     tR=ail*.8*fac;if(s.assist&&!ail)tR=-bank*.9;
     tR=Math.max(-1.2,Math.min(1.2,tR));
+    if(s.easy){if(alpha>aSt-.05&&tP>0)tP=-.25;if(pitch>.28&&tP>0)tP=0;if(pitch<-.26&&tP<0)tP=0;if(bank>.6&&tR>0)tR=-(bank-.6)*2;if(bank<-.6&&tR<0)tR=-(bank+.6)*2}
     tY=rud*.3*fac+beta*2.5*fac;
   }
   const k=Math.min(1,dt*4);s.w.p+=(tP-s.w.p)*k;s.w.r+=(tR-s.w.r)*k;s.w.y+=(tY-s.w.y)*k;
@@ -363,7 +371,7 @@ function simStep(s,c,dt){
   s.p.addScaledVector(s.v,dt);
   // rings
   RINGS.forEach((R,i)=>{if(s.rings[i])return;const C=new THREE.Vector3(R[0],R[1],R[2]),n=RING_N[i];const d0=pp.clone().sub(C).dot(n),d1=s.p.clone().sub(C).dot(n);
-    if(d0<0&&d1>=0){const t=d0/(d0-d1),X=pp.clone().lerp(s.p,t);if(X.distanceTo(C)<=RING_R){s.rings[i]=true;s.ringCount++;say(s,`Halka ${i+1} geçildi! +10`)}}});
+    if(d0<0&&d1>=0){const t=d0/(d0-d1),X=pp.clone().lerp(s.p,t);if(X.distanceTo(C)<=(s.easy?40:RING_R)){s.rings[i]=true;s.ringCount++;say(s,`Halka ${i+1} geçildi! +10`)}}});
   // ground
   if(s.p.y<=0){
     if(!s.onGround){
@@ -371,10 +379,11 @@ function simStep(s,c,dt){
       if(s.airborne&&!s.touch){
         const onR=Math.abs(s.p.x)<=RWY.w/2+3&&s.p.z<=10&&s.p.z>=-RWY.len;
         s.touch={vs,x:s.p.x,z:s.p.z,V,bank,pitch};
+        const lim=s.easy?{vs:5.5,b:.4,n:-.14}:{vs:4,b:.26,n:-.09};
         if(!s.gear)crash(s,'Gövde üstü iniş! İniş takımı kapalıydı.');
-        else if(vs>4)crash(s,`Çok sert indin (${vs.toFixed(1)} m/s). Uçak hasar gördü.`);
-        else if(Math.abs(bank)>.26)crash(s,'Kanat yere sürttü! İnerken kanatlar düz olmalı.');
-        else if(pitch<-.09)crash(s,'Burun tekerine sert indin. İnerken burun hafifçe yukarıda olmalı.');
+        else if(vs>lim.vs)crash(s,`Çok sert indin (${vs.toFixed(1)} m/s). Uçak hasar gördü.`);
+        else if(Math.abs(bank)>lim.b)crash(s,'Kanat yere sürttü! İnerken kanatlar düz olmalı.');
+        else if(pitch<lim.n)crash(s,'Burun tekerine sert indin. İnerken burun hafifçe yukarıda olmalı.');
         else if(!onR){s.landed=true;s.lp=0;s.land='Pist dışına indin';}
         else{s.landed=true;let lp,t;if(vs<1.5){lp=40;t='Yumuşak iniş'}else if(vs<3){lp=25;t='Normal iniş'}else{lp=10;t='Sert iniş'}
           let ex=[];if(Math.abs(s.p.x)<5){lp+=5;ex.push('merkez hattında +5')}if(V*3.6<125){lp+=5;ex.push('doğru hızda +5')}
@@ -418,12 +427,12 @@ function pFlight(){
   <li><b>Yaklaşma:</b> 8. halkadan sonra pist tam önünde olur. Gazı %30'a indir, flapı 20-30'a aç, takımı indir. Hız 110-130 km/sa olsun.</li>
   <li><b>PAPI ışıkları:</b> Pistin solundaki 4 ışık süzülüş açını söyler. <b>2 beyaz + 2 kırmızı</b> = doğru. Hepsi beyazsa çok yüksektesin, hepsi kırmızıysa çok alçaktasın.</li>
   <li><b>Teker koyma:</b> Pistin hemen üstünde gazı kapat ve ↑ ile burnu hafifçe kaldırarak alçalmayı yavaşlat. Yere değince B ile fren yap.</li></ol>
-  <p class="muted" style="margin:0">Pilot yardımı açıkken yatış tuşunu bırakınca kanatlar kendiliğinden düzelir. Kendine güveniyorsan kapatabilirsin.</p></details>
+  <p class="muted" style="margin:0"><b>Kolay mod</b> (önerilen): uçak stall olmaz, fazla yatmaz, iniş takımı ve flap kendiliğinden açılıp kapanır, halkalar daha geniş sayılır. Sol üstteki <b>uçuş eğitmeni</b> her an ne yapman gerektiğini ve hangi tuşa basacağını söyler. Kendine güvenen öğrenci <b>Gerçekçi</b> moda geçebilir.</p></details>
   <div class="card" style="padding:10px"><div class="sim" id="simW"><canvas id="gl" tabindex="0" aria-label="3D uçuş simülatörü"></canvas><canvas id="ov" aria-hidden="true"></canvas>
   <div class="hudt"><div>Halka<b id="hR">0</b>/8</div><div id="hNext">Pistten kalk</div><div>Süre<b id="hT">0:00</b></div></div>
-  <div id="hArrow" aria-hidden="true">▲</div><div id="msg"></div><div id="pause"></div></div>
+  <div id="hArrow" aria-hidden="true">▲</div><div id="coach" aria-live="polite"><b id="cT"></b><span id="cD"></span><div id="cK"></div></div><div id="msg"></div><div id="pause"></div></div>
   <div class="ctl"><button id="fGo" style="min-height:52px">${left>0?'🛫 Uçuşa başla':'🧪 Deneme uçuşu'}</button>
-  <button class="ghost" id="fCam">🎥 Kamera</button><button class="ghost" id="fAs">Pilot yardımı: Açık</button><button class="ghost" id="fSnd">🔇 Ses kapalı</button><button class="ghost" id="fFs">⛶ Tam ekran</button><button class="ghost" id="fEnd" disabled>Uçuşu bitir</button></div>
+  <button class="ghost" id="fMode">Mod: Kolay</button><button class="ghost" id="fCam">🎥 Kamera</button><button class="ghost" id="fAs">Pilot yardımı: Açık</button><button class="ghost" id="fSnd">🔇 Ses kapalı</button><button class="ghost" id="fFs">⛶ Tam ekran</button><button class="ghost" id="fEnd" disabled>Uçuşu bitir</button></div>
   <p class="muted" id="fLeft" style="margin:8px 4px 0">${left>0?`Kalan puanlı uçuş: ${left} · En iyi puanın: ${S.fl.best}`:`Puanlı uçuşların bitti · En iyi puanın: ${S.fl.best}. Deneme uçuşu yapabilirsin.`}</p>
   <div id="fRes" style="padding:0 4px">${L?resHTML(L):''}</div></div>`;
 }
@@ -437,6 +446,7 @@ function bFlight(){
   try{G3=build3D(wrap,$('gl'),$('ov'))}catch(e){noGL('Bu bilgisayar 3D grafiği açamadı (WebGL).');return}
   $('fGo').onclick=()=>G3.start();
   $('fEnd').onclick=()=>G3.stop();
+  $('fMode').onclick=()=>{if(G3.run)return;G3.easy=!G3.easy;$('fMode').textContent='Mod: '+(G3.easy?'Kolay':'Gerçekçi');$('gl').focus()};
   $('fCam').onclick=()=>{G3.cam=G3.cam==='in'?'out':'in';$('gl').focus()};
   $('fAs').onclick=()=>{G3.s.assist=!G3.s.assist;G3.assist=G3.s.assist;$('fAs').textContent='Pilot yardımı: '+(G3.assist?'Açık':'Kapalı');$('gl').focus()};
   $('fSnd').onclick=()=>{G3.sound();$('gl').focus()};
@@ -507,6 +517,10 @@ function build3D(wrap,glc,ovc){
     const a=rnd()*Math.PI*2,d=2600+rnd()*6500;g.position.set(Math.sin(a)*d+600,520+rnd()*420,Math.cos(a)*d-600);scene.add(g)}
   // halkalar
   const rings=RINGS.map((r,i)=>{const m=new T.Mesh(new T.TorusGeometry(RING_R,2.2,8,44),new T.MeshBasicMaterial({color:0xffcf33,transparent:true,opacity:.9}));m.position.set(r[0],r[1],r[2]);m.lookAt(m.position.clone().add(RING_N[i]));scene.add(m);return m});
+  // rota noktaları
+  {const pts=[[0,40,-500],...RINGS.map(r=>r.slice(0,3)),[0,6,0]],geo=new T.SphereGeometry(1.6,8,6),mat=new T.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.75});const list=[];
+   for(let i=0;i<pts.length-1;i++){const a=new T.Vector3(...pts[i]),b=new T.Vector3(...pts[i+1]),n=Math.floor(a.distanceTo(b)/70);for(let k=1;k<n;k++)list.push(a.clone().lerp(b,k/n))}
+   const im=new T.InstancedMesh(geo,mat,list.length);list.forEach((p,i)=>{dm.position.copy(p);dm.scale.set(1,1,1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});scene.add(im)}
   // uçak
   const mk=()=>{const g=new T.Group(),W=new T.MeshLambertMaterial({color:0xf5f7fa}),Rd=new T.MeshLambertMaterial({color:0xd0303c}),Dk=new T.MeshLambertMaterial({color:0x29323d}),Gl=new T.MeshPhongMaterial({color:0x2a4f73,shininess:120});
     const part=(geo,mat,x,y,z,tag)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(tag)m.userData.tag=tag;g.add(m);return m};
@@ -525,11 +539,11 @@ function build3D(wrap,glc,ovc){
   const plane=mk();scene.add(plane);
   for(const [x,z] of [[130,-400],[165,-520]]){const p=mk();p.position.set(x,1.25,z);p.rotation.y=Math.PI/2;scene.add(p)}
   // durum
-  const G={s:newSim(),run:false,pause:false,cam:'in',assist:true,raf:0,ac:null,snd:false};
+  const G={s:newSim(),run:false,pause:false,cam:'in',assist:true,easy:true,raf:0,ac:null,snd:false};
   const ov=ovc.getContext('2d');let W=1,H=1,last=0,acc=0,camPos=new T.Vector3(),hudT=0;
   const sizeIt=()=>{W=wrap.clientWidth;H=wrap.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ovc.width=W*devicePixelRatio;ovc.height=H*devicePixelRatio};
   const ro=new ResizeObserver(sizeIt);ro.observe(wrap);sizeIt();
-  G.start=()=>{if(G.run)return;G.s=newSim();G.s.assist=G.assist;G.free=S.fl.tries>=3;G.run=true;G.pause=false;$('fGo').disabled=true;$('fGo').textContent='Uçuşta…';$('fEnd').disabled=false;$('fRes').innerHTML='';rings.forEach(r=>{r.material.color.set(0xffcf33);r.material.opacity=.9});glc.focus()};
+  G.start=()=>{if(G.run)return;G.s=newSim();G.s.assist=G.assist;G.s.easy=G.easy;rings.forEach(r=>r.scale.setScalar(G.easy?40/RING_R:1));$('fMode').disabled=true;G.free=S.fl.tries>=3;G.run=true;G.pause=false;$('fGo').disabled=true;$('fGo').textContent='Uçuşta…';$('fEnd').disabled=false;$('fRes').innerHTML='';rings.forEach(r=>{r.material.color.set(0xffcf33);r.material.opacity=.9});glc.focus()};
   G.stop=()=>{if(G.run&&!G.s.end){G.s.end=true;G.s.why='stop';G.s.land=G.s.land||'İniş yapılmadı (uçuş bitirildi)'}};
   G.key=code=>{const s=G.s;if(!G.run)return;
     if(code==='KeyP'){G.pause=!G.pause;return}
@@ -543,7 +557,7 @@ function build3D(wrap,glc,ovc){
     G.snd=!G.snd;if(G.ac.A.state==='suspended')G.ac.A.resume();$('fSnd').textContent=G.snd?'🔊 Ses açık':'🔇 Ses kapalı'}catch(e){$('fSnd').disabled=true}};
   G.dispose=()=>{if(G.dead)return;G.dead=true;cancelAnimationFrame(G.raf);ro.disconnect();try{G.ac&&G.ac.A.close()}catch(e){}R.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()})};
   function finish(){
-    const s=G.s;G.run=false;$('fGo').disabled=false;$('fEnd').disabled=true;
+    const s=G.s;G.run=false;$('fGo').disabled=false;$('fEnd').disabled=true;$('fMode').disabled=false;
     const score=s.ringCount*10+s.lp;let tip='';
     if(s.why==='crash')tip=s.land.includes('Gövde')?'İnişten önce G ile iniş takımını indir; panelde 3 yeşil ışık yanmalı.':s.land.includes('sert')?'Piste yaklaşırken alçalma hızını (variometre) 3 m/s altında tut. Son metrelerde gazı kapatıp burnu hafifçe kaldır.':s.land.includes('Kanat')?'Teker koymadan önce ← → ile kanatları düzelt; yapay ufuk düz olmalı.':s.land.includes('Burun')?'İnerken burun hafifçe yukarıda olmalı: pistin üstünde ↑ ile burnu biraz kaldır.':'Uçağın hızını ve yüksekliğini göstergelerden takip et.';
     else if(!s.airborne)tip='Kalkış için gazı tam aç (W), hız 100 km/sa\'yı geçince ↑ ile burnu kaldır.';
@@ -563,7 +577,10 @@ function build3D(wrap,glc,ovc){
     if(!document.body.contains(glc)){G.dispose();if(G3===G)G3=null;return}
     const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;const s=G.s;
     if(G.run&&!G.pause&&!s.end){
-      s.thr=Math.max(0,Math.min(1,s.thr+((keys.KeyW?1:0)-(keys.KeyS?1:0))*dt*.55));s.brake=!!(keys.KeyB||keys.Space);
+      s.thr=Math.max(0,Math.min(1,s.thr+((keys.KeyW?1:0)-(keys.KeyS?1:0))*dt*.55));s.brake=!!(keys.KeyB||keys.Space)||(s.easy&&s.landed);
+      if(s.easy&&s.airborne&&!s.landed){const nx0=s.rings.findIndex(x=>!x),fin=nx0<0||(nx0===7&&Math.hypot(s.p.x-RINGS[7][0],s.p.z-RINGS[7][2])<1300);
+        if(fin&&(!s.gear||s.flap<2)){s.gear=true;s.flap=2;say(s,'Otomatik: iniş takımı açıldı, flap 20°')}
+        else if(!fin&&s.p.y>25&&(s.gear||s.flap>0)){s.gear=false;s.flap=0;say(s,'Otomatik: tekerler toplandı, flap kapandı')}}
       const c={up:keys.ArrowUp,dn:keys.ArrowDown,left:keys.ArrowLeft,right:keys.ArrowRight,rl:keys.KeyA,rr:keys.KeyD};
       acc+=dt;while(acc>=1/120){simStep(s,c,1/120);acc-=1/120;if(s.end)break}
       if(s.end)finish();
@@ -584,7 +601,39 @@ function build3D(wrap,glc,ovc){
     hudT-=dt;if(hudT<=0){hudT=.1;hud(s,nx)}
     G.raf=requestAnimationFrame(frame);
   }
+  function coach(s,nx){
+    const kmh=s.V*3.6;
+    if(!G.run)return['','Hazır mısın?','Aşağıdaki "Uçuşa başla" düğmesine bas. Eğitmenin sana her adımı söyleyecek.',[]];
+    if(G.pause)return['','Duraklatıldı','Devam etmek için P tuşuna bas.',['P']];
+    if(s.landed)return['good','Piste indin! 🎉',s.easy?'Uçak otomatik fren yapıyor. Durmasını bekle.':'Durmak için B tuşunu basılı tut.',s.easy?[]:['B']];
+    if(s.stall)return['warn','STALL! Uçak düşüyor','Burnu indir ve gaz ver. Hız artınca uçak tekrar uçar.',['↓','W']];
+    if(!s.airborne){
+      if(s.thr<.95)return['','1. adım: Gazı aç','W tuşunu basılı tut. Sağdaki GAZ göstergesi 100 olana kadar.',['W']];
+      if(kmh<100)return['','2. adım: Hızlan',`Bekle, uçak hızlanıyor. HIZ göstergesi 100 olunca kalkacağız. Şu an: ${Math.round(kmh)}`,[]];
+      return['good','3. adım: KALKIŞ!','↑ tuşunu basılı tut, burun kalksın. Uçak havalanınca bırak.',['↑']]}
+    let tx,ty,tz;if(nx>=0)[tx,ty,tz]=RINGS[nx];else{tx=0;ty=0;tz=-150}
+    const dx=tx-s.p.x,dz=tz-s.p.z,dist=Math.hypot(dx,dz),brg=(Math.atan2(dx,-dz)*180/Math.PI+360)%360,rel=((brg-s.hdg+540)%360)-180,dh=ty-s.p.y;
+    if(s.p.y<35&&s.vs<-3&&nx>=0)return['warn','Çok alçalıyorsun!','↑ ile burnu kaldır, W ile gazı artır.',['↑','W']];
+    if(!s.easy&&nx>=0&&s.p.y>25&&(s.gear||s.flap>0))return['','Uçağı temizle','G ile tekerleri topla, V ile flapı kapat. Uçak daha hızlı gider.',[s.gear?'G':'',s.flap?'V':''].filter(Boolean)];
+    if(nx>=0){
+      const turn=Math.abs(rel)>15,side=rel>0?'sağda':'solda',key=rel>0?'→':'←';
+      if(turn)return['',`Halka ${nx+1} ${side}`,`${key} tuşuyla uçağı ${rel>0?'sağa':'sola'} yatır. Ekrandaki ok yeşil olunca tuşu bırak; kanatlar kendiliğinden düzelir.`,[key]];
+      if(dh>15)return['',`Halka ${nx+1} yukarıda (${Math.round(dh)} m)`,'↑ ile burnu biraz kaldır. Gerekirse W ile gaz ekle.',['↑']];
+      if(dh<-15)return['',`Halka ${nx+1} aşağıda (${Math.round(-dh)} m)`,'↓ ile burnu biraz indir. Hız artarsa S ile gazı azalt.',['↓']];
+      return['good',`Halka ${nx+1} tam önünde`,`Böyle düz devam et! Mesafe: ${Math.round(dist)} m. Sarı noktalar rotanı gösterir.`,[]]}
+    // yaklaşma ve iniş
+    const dT=Math.max(1,Math.hypot(s.p.x,s.p.z-(-130))),ideal=dT*Math.tan(3*Math.PI/180);
+    if(!s.gear)return['warn','İniş takımını indir!','G tuşuna bas. Panelde 3 yeşil ışık yanmalı.',['G']];
+    if(!s.easy&&s.flap<2)return['','Flapı aç','F tuşuna basarak flapı 20° yap. Uçak yavaşta daha iyi uçar.',['F']];
+    if(Math.abs(rel)>12&&s.p.y>10)return['',`Pist ${rel>0?'sağda':'solda'}`,`${rel>0?'→':'←'} ile hafifçe yatır, pist tam önüne gelsin.`,[rel>0?'→':'←']];
+    if(s.p.y<9)return['good','Teker koyma!','Gazı kapat (S) ve ↑ ile burnu çok hafif kaldır. Yavaşça yere değ.',['S','↑']];
+    if(kmh>145)return['','Çok hızlısın',`Gazı azalt (S). Hız 110-130 km/sa olsun. Şu an: ${Math.round(kmh)}`,['S']];
+    if(s.p.y>ideal+15)return['','Çok yüksektesin','↓ ile burnu biraz indir. PAPI\'de 2 beyaz 2 kırmızı ışık görmeye çalış.',['↓']];
+    if(s.p.y<ideal-10)return['warn','Çok alçaktasın','↑ ile burnu biraz kaldır ve W ile gaz ekle.',['↑','W']];
+    return['good','Süzülüş harika!','Böyle devam et. Pistin başına doğru yavaşça alçal.',[]];
+  }
   function hud(s,nx){
+    const [cl,ct,cd,ck]=coach(s,nx),co=$('coach');co.className=cl||'';$('cT').textContent=ct;$('cD').textContent=cd;$('cK').innerHTML=ck.map(k=>`<kbd>${k}</kbd>`).join('');
     $('hR').textContent=s.ringCount;$('hT').textContent=Math.floor(s.t/60)+':'+String(Math.floor(s.t%60)).padStart(2,'0');
     let tx,ty,tz,lab;if(nx>=0){[tx,ty,tz]=RINGS[nx];lab=`Halka ${nx+1}`}else{tx=0;ty=0;tz=-150;lab='Piste in'}
     const dx=tx-s.p.x,dz=tz-s.p.z,dist=Math.hypot(dx,dz),brg=(Math.atan2(dx,-dz)*180/Math.PI+360)%360;let rel=((brg-s.hdg+540)%360)-180;
