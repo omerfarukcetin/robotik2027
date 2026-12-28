@@ -6,12 +6,12 @@
 <title>Öğretmen Paneli</title>
 <meta name="claude:search" content="Bilişim sınıfı öğretmen paneli: öğretmen sınıf ve öğrenci listesi oluşturur, sınıf kodunu tahtaya yansıtır; öğrencilerin Fare Macerası, Kod Macerası ve Robot Atölyesi uygulamalarındaki yıldızlarını, seviyelerini, çalışma süresini ve son girişini tablo halinde izler, takıldıkları seviyeleri ve yaptıkları robotları görür.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f7fb;--ink:#17263a;--mut:#5b6b80;--card:#fff;--line:#dfe6ef;--accent:#2563eb;--acc2:#e8f0fe;--warn:#dc2626;--ok:#16a34a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
-h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.1}
+h1,h2,h3{font-family:Lexend,Inter,sans-serif;font-weight:600;line-height:1.1}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -82,7 +82,7 @@ input[type=text],input[type=email],input[type=password],textarea{width:100%;padd
   .tabs button.on{color:var(--accent);border-color:var(--accent)}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
-  .kpi b{display:block;font:600 30px/1.1 Fredoka,sans-serif}
+  .kpi b{display:block;font:600 30px/1.1 Lexend,sans-serif}
   .kpi span{color:var(--mut);font-size:13px}
   table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
   th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
@@ -114,7 +114,7 @@ input[type=text],input[type=email],input[type=password],textarea{width:100%;padd
       .det h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:8px}
       .det .sub{color:var(--mut);margin-bottom:14px}
       .apz{margin-bottom:18px}
-      .apz h4{margin:0 0 8px;font:600 17px Fredoka,sans-serif;display:flex;gap:10px;align-items:baseline}
+      .apz h4{margin:0 0 8px;font:600 17px Lexend,sans-serif;display:flex;gap:10px;align-items:baseline}
       .apz h4 small{font:500 13px Inter,sans-serif;color:var(--mut)}
       .lvg{display:flex;flex-wrap:wrap;gap:6px}
       .lvg .g{font-size:12px;color:var(--mut);width:100%;margin-top:4px}
@@ -152,7 +152,7 @@ input[type=text],input[type=email],input[type=password],textarea{width:100%;padd
       .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
       .rc{background:#0e5a5f;border-radius:16px;padding:12px;display:grid;justify-items:center;gap:6px;color:#fff}
       .rc svg{width:100%;height:auto;max-height:190px;background:#e3e9ec;border-radius:12px;padding:8px}
-      .rc .pl{background:linear-gradient(#e2e8eb,#a9b8be);color:#18282d;border-radius:8px;padding:2px 12px;font:700 16px Fredoka,sans-serif;letter-spacing:1px;min-height:24px}
+      .rc .pl{background:linear-gradient(#e2e8eb,#a9b8be);color:#18282d;border-radius:8px;padding:2px 12px;font:700 16px Lexend,sans-serif;letter-spacing:1px;min-height:24px}
       .rc .sn{font-size:14px;display:flex;gap:6px;align-items:center}
       .rbot .eye{fill:#64748b}.rbot.alive .eye{fill:#5eead4}.rbot.alive .lt1{fill:#ef4444}.rbot.alive .lt2{fill:#facc15}.rbot.alive .lt3{fill:#22c55e}.rbot .hp{display:none}
       </style>
@@ -177,11 +177,16 @@ input[type=text],input[type=email],input[type=password],textarea{width:100%;padd
     <div id="t-kod" hidden>
       <style>
       .code{text-align:center;padding:40px 20px}
-      .code .k{font:700 clamp(60px,12vw,140px)/1 Fredoka,sans-serif;letter-spacing:.12em;color:var(--accent)}
+      .code .k{font:700 clamp(60px,12vw,140px)/1 Lexend,sans-serif;letter-spacing:.12em;color:var(--accent)}
       .code ol{display:inline-block;text-align:start;color:var(--mut);margin:18px auto 0}
+      .lnk{max-width:720px;margin:22px auto 0;display:grid;gap:6px;text-align:start;background:var(--acc2);border-radius:14px;padding:14px 16px}
+      .lnk span{color:var(--mut);font-size:14px}
+      .lrow{display:flex;gap:8px;flex-wrap:wrap}.lrow input{flex:1;min-width:220px;font-size:15px}
       </style>
       <div class="card code"><div style="color:var(--mut);font-weight:600">Sınıf kodu</div><div class="k" id="bigCode"></div>
-        <ol><li>Öğrenci bilgisayarında siteyi açın.</li><li>Bu kodu bir kez yazıp "Bağla"ya basın.</li><li>Çocuklar sonra yalnızca kendi resimlerine tıklayarak girer.</li></ol></div>
+        <div class="lnk"><b>Sınıf bağlantısı</b><span>Kod yazmadan bağlamak için bu bağlantıyı öğrenci bilgisayarlarında açın ya da masaüstüne kısayol olarak ekleyin. Çocuklar doğrudan kendi resimlerini görür.</span>
+          <div class="lrow"><input type="text" id="linkBox" readonly aria-label="Sınıf bağlantısı"><button class="b" id="copyLink">Kopyala</button><a class="b alt" id="openLink" target="_blank" rel="noopener">Aç</a></div></div>
+        <ol><li>Öğrenci bilgisayarında yukarıdaki bağlantıyı bir kez açın (ya da siteyi açıp kodu yazın).</li><li>Bilgisayar bu sınıfa bağlanır ve bunu hatırlar.</li><li>Çocuklar sonra yalnızca kendi resimlerine tıklayarak girer.</li></ol></div>
       <div class="card" style="margin-top:16px;display:grid;gap:10px"><h3 style="margin:0">Sınıf ayarları</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="rename" maxlength="40" style="max-width:280px"><button class="b alt" id="renameBtn">Adı kaydet</button></div>
         <div><button class="b danger" id="delCls">Sınıfı ve tüm kayıtlarını sil</button></div></div>
@@ -346,6 +351,8 @@ async function kaydet(){try{await T.sinifKaydet(cur.code,cur,user.uid);return tr
 /* SINIF KODU */
 function rKod(){
  $('bigCode').textContent=cur.code;$('rename').value=cur.name;
+ const url=new URL('index.html?sinif='+encodeURIComponent(cur.code),location.href).href;$('linkBox').value=url;$('openLink').href=url;
+ $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copyLink').textContent='Kopyalandı'}catch(e){$('linkBox').select();$('copyLink').textContent='Seçildi, Ctrl+C'}setTimeout(()=>$('copyLink').textContent='Kopyala',2000)};
  confirmBtn($('delCls'),'Tüm kayıtlar silinecek. Emin misiniz?',async()=>{try{await T.sinifSil(cur.code);classes=classes.filter(c=>c.code!==cur.code);cur=null;localStorage.removeItem('ogretmen-sinif');tab='ilerleme';renderCls();if(classes[0])secSinif(classes[0].code);else{$('view').hidden=true;$('noCls').hidden=false;$('noCls').textContent='Başlamak için soldan yeni bir sınıf oluşturun.'}}catch(e){alert(hata(e))}});
 }
 $('renameBtn').onclick=async()=>{const v=$('rename').value.trim();if(!v)return;cur.name=v;if(await kaydet()){$('vName').textContent=v;renderCls()}};

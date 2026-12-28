@@ -59,7 +59,7 @@ Bu değerlerin sitede görünmesi normaldir. Firebase web projelerinde bu bilgil
 
 ## 7. Laboratuvar bilgisayarları
 
-1. Her bilgisayarda `https://omerfarukcetin.github.io/robotik2027/` adresini açın, sınıf kodunu yazıp **Bağla** deyin. Kod o bilgisayarda hatırlanır.
+1. Öğretmen panelinin **Sınıf kodu** sekmesindeki **sınıf bağlantısını** kopyalayın (ör. `https://omerfarukcetin.github.io/robotik2027/index.html?sinif=ABC123`) ve her bilgisayarda bir kez açın. Bilgisayar sınıfa bağlanır ve bunu hatırlar; kimsenin kod yazmasına gerek kalmaz. Bağlantıyı masaüstüne kısayol olarak da ekleyebilirsiniz. İsterseniz siteyi açıp kodu elle de yazabilirsiniz.
 2. Adresi tarayıcıya yer imi ya da masaüstüne kısayol olarak ekleyin.
 3. Ders başında çocuk kendi hayvan resmine tıklar, ✓ ile onaylar, uygulamayı seçer.
 4. Uygulamaların sol altında çocuğun adı ve resmi görünür. Ona tıklayınca uygulama menüsüne döner. Menüdeki kapı düğmesi oturumu kapatır. Tarayıcı kapatılınca da oturum kendiliğinden kapanır.
@@ -72,7 +72,7 @@ Bu değerlerin sitede görünmesi normaldir. Firebase web projelerinde bu bilgil
 - **Takıldığı yerler**: sınıfın en çok zorlandığı seviyeler ve öğrenci öğrenci takıldığı yerler.
 - **Robot galerisi**: öğrencilerin Robot Atölyesi'nde yaptığı robotlar.
 - **Öğrenciler**: öğrenci ekleme, ad düzeltme, resim değiştirme, silme.
-- **Sınıf kodu**: kodu tahtaya yansıtmak için büyük gösterir. Sınıf adını değiştirme ve sınıfı silme de burada.
+- **Sınıf kodu**: kodu tahtaya yansıtmak için büyük gösterir, kod yazmadan bağlanmayı sağlayan sınıf bağlantısını verir. Sınıf adını değiştirme ve sınıfı silme de burada.
 
 ## Ücretsiz kota
 
