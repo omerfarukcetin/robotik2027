@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Öğretmen Paneli</title>
+<meta name="claude:search" content="Bilişim sınıfı öğretmen paneli: öğretmen sınıf ve öğrenci listesi oluşturur, sınıf kodunu tahtaya yansıtır; öğrencilerin Fare Macerası, Kod Macerası ve Robot Atölyesi uygulamalarındaki yıldızlarını, seviyelerini, çalışma süresini ve son girişini tablo halinde izler, takıldıkları seviyeleri ve yaptıkları robotları görür.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fb;--ink:#17263a;--mut:#5b6b80;--card:#fff;--line:#dfe6ef;--accent:#2563eb;--acc2:#e8f0fe;--warn:#dc2626;--ok:#16a34a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+.b{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
+.b.alt{background:var(--acc2);color:var(--accent)}
+.b.danger{background:#fee2e2;color:var(--warn)}
+.b.danger.sure{background:var(--warn);color:#fff}
+.b svg{width:18px;height:18px}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="pdefs"></defs></svg>
+
+<style>
+#giris{min-height:100vh;display:grid;place-items:center;padding:16px}
+#giris .card{width:min(420px,100%);display:grid;gap:12px}
+#giris h1{margin:0;font-size:32px}
+#giris p{margin:0;color:var(--mut)}
+.gerr{color:var(--warn);min-height:22px;font-weight:500}
+.links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.links button{color:var(--accent);font-weight:500;padding:6px 0}
+</style>
+<main id="giris" hidden><form class="card" id="gForm">
+  <h1>Öğretmen Paneli</h1><p>E-posta ve şifrenizle girin.</p>
+  <input type="email" id="gE" placeholder="E-posta" autocomplete="username" required>
+  <input type="password" id="gS" placeholder="Şifre" autocomplete="current-password" required minlength="6">
+  <div class="gerr" id="gErr"></div>
+  <button class="b" type="submit" id="gBtn" style="justify-content:center">Giriş yap</button>
+  <div class="links"><button type="button" id="gYeni">Yeni hesap oluştur</button><button type="button" id="gUnut">Şifremi unuttum</button></div>
+</form></main>
+
+<style>
+.bar{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#17263a;color:#fff;flex-wrap:wrap}
+.bar h1{margin:0;font-size:24px;flex:1}
+.bar .who{font-size:14px;opacity:.8}
+.bar a,.bar button{color:#fff;font-weight:500;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.1);text-decoration:none}
+.mode{background:#fde68a;color:#713f12;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px}
+.wrap{max-width:1340px;margin:auto;padding:18px;display:grid;gap:18px}
+@media(min-width:980px){.wrap{grid-template-columns:260px minmax(0,1fr);align-items:start}}
+.side{display:grid;gap:12px}
+.cls{display:grid;gap:6px}
+.cls button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:start;padding:10px 12px;border-radius:10px;font-weight:600;background:#fff;border:1px solid var(--line)}
+.cls button span{font-weight:500;color:var(--mut);font-size:13px}
+.cls button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cls button.on span{color:#dbeafe}
+.newc{display:grid;gap:8px}
+.empty{color:var(--mut);padding:30px;text-align:center}
+</style>
+<div id="app" hidden>
+<header class="bar"><h1>Öğretmen Paneli</h1><span class="mode" id="modeTag" hidden>Yerel mod</span><span class="who" id="who"></span><a href="index.html">Öğrenci girişi</a><button id="cikis">Çıkış</button></header>
+<div class="wrap">
+  <aside class="side">
+    <div class="card"><h3 style="margin:0 0 10px">Sınıflarım</h3><div class="cls" id="cls"></div></div>
+    <form class="card newc" id="newc"><h3 style="margin:0">Yeni sınıf</h3><input type="text" id="newName" placeholder="Ör. 1-A" maxlength="40" required><button class="b" type="submit">Oluştur</button></form>
+  </aside>
+
+  <style>
+  .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .head h2{margin:0;font-size:30px;flex:1}
+  .live{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+  .live i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+  .tabs button{padding:10px 16px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;flex:none}
+  .tabs button.on{color:var(--accent);border-color:var(--accent)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .kpi b{display:block;font:600 30px/1.1 Fredoka,sans-serif}
+  .kpi span{color:var(--mut);font-size:13px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+  th{font-size:12px;color:var(--mut);font-weight:600;background:#f8fafc}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#f8fbff}
+  tbody tr.sel{background:var(--acc2)}
+  .nm{display:flex;align-items:center;gap:8px;font-weight:600}
+  .nm .an{font-size:24px}
+  .pb{display:flex;align-items:center;gap:8px}
+  .pb .t{width:90px;height:8px;border-radius:4px;background:#e5eaf1;overflow:hidden}
+  .pb .t i{display:block;height:100%}
+  .pb small{color:var(--mut)}
+  .flag{display:inline-block;margin-inline-start:6px;background:#fee2e2;color:var(--warn);font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px}
+  .never{color:#94a3b8}
+  </style>
+  <section id="view" hidden>
+    <div class="head"><h2 id="vName"></h2><span class="live" id="live"><i></i>Canlı · <span id="upd"></span></span><button class="b alt" id="yenile">Yenile</button><button class="b alt" id="csv">Tabloyu indir (CSV)</button></div>
+    <nav class="tabs" id="tabs"></nav>
+
+    <div id="t-ilerleme">
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+      <style>
+      .det{margin-top:16px}
+      .det h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:8px}
+      .det .sub{color:var(--mut);margin-bottom:14px}
+      .apz{margin-bottom:18px}
+      .apz h4{margin:0 0 8px;font:600 17px Fredoka,sans-serif;display:flex;gap:10px;align-items:baseline}
+      .apz h4 small{font:500 13px Inter,sans-serif;color:var(--mut)}
+      .lvg{display:flex;flex-wrap:wrap;gap:6px}
+      .lvg .g{font-size:12px;color:var(--mut);width:100%;margin-top:4px}
+      .sq{width:54px;border-radius:8px;padding:4px 2px;text-align:center;background:#eef2f7;border:2px solid transparent;font-size:12px;line-height:1.25}
+      .sq b{display:block;font-size:14px}
+      .sq.s1{background:#fef3c7}.sq.s2{background:#bbf7d0}.sq.s3{background:#4ade80}
+      .sq.stuck{border-color:var(--warn)}
+      .sq small{color:#475569}
+      .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+      .legend span{display:flex;align-items:center;gap:6px}
+      .legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
+      .rowb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+      </style>
+      <div class="card det" id="det" hidden></div>
+    </div>
+
+    <div id="t-takilan" hidden>
+      <style>
+      .hard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-bottom:18px}
+      .hard h3{margin:0 0 10px;font-size:20px}
+      .hl{display:grid;gap:8px}
+      .hr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+      .hr .t{height:10px;border-radius:5px;background:#fee2e2;overflow:hidden}.hr .t i{display:block;height:100%;background:var(--warn)}
+      .hr small{color:var(--mut)}
+      .chips{display:flex;flex-wrap:wrap;gap:6px}
+      .chip{background:#fee2e2;color:#7f1d1d;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:500}
+      </style>
+      <div class="hard" id="hard"></div>
+      <div class="card"><h3 style="margin:0 0 10px;font-size:20px">Öğrenci öğrenci takıldığı yerler</h3><div id="stuckList"></div>
+      <p style="color:var(--mut);font-size:13px;margin:12px 0 0">Takıldı sayılır: seviyeyi bitiremeden 3 ve üzeri deneme ya da 2 ve üzeri ipucu; bitirmiş olsa bile 6 ve üzeri deneme ya da 3 ve üzeri ipucu.</p></div>
+    </div>
+
+    <div id="t-robot" hidden>
+      <style>
+      .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+      .rc{background:#0e5a5f;border-radius:16px;padding:12px;display:grid;justify-items:center;gap:6px;color:#fff}
+      .rc svg{width:100%;height:auto;max-height:190px;background:#e3e9ec;border-radius:12px;padding:8px}
+      .rc .pl{background:linear-gradient(#e2e8eb,#a9b8be);color:#18282d;border-radius:8px;padding:2px 12px;font:700 16px Fredoka,sans-serif;letter-spacing:1px;min-height:24px}
+      .rc .sn{font-size:14px;display:flex;gap:6px;align-items:center}
+      .rbot .eye{fill:#64748b}.rbot.alive .eye{fill:#5eead4}.rbot.alive .lt1{fill:#ef4444}.rbot.alive .lt2{fill:#facc15}.rbot.alive .lt3{fill:#22c55e}.rbot .hp{display:none}
+      </style>
+      <div class="gal" id="gal"></div>
+    </div>
+
+    <div id="t-ogrenci" hidden>
+      <style>
+      .sl{display:grid;gap:8px;margin-bottom:18px}
+      .si{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+      .si .av{font-size:28px;width:48px;height:48px;border-radius:12px;background:#f1f5f9;display:grid;place-items:center}
+      .pick{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1;padding:6px 0}
+      .pick button{font-size:24px;width:42px;height:42px;border-radius:10px;background:#f1f5f9}
+      .pick button:disabled{opacity:.25;cursor:default}
+      .add{display:grid;gap:10px}
+      .note{color:var(--mut);font-size:13px;margin:0}
+      </style>
+      <div class="sl" id="sl"></div>
+      <div class="card add"><h3 style="margin:0">Öğrenci ekle</h3><textarea id="newSt" rows="6" placeholder="Her satıra bir öğrenci adı yazın"></textarea><p class="note">Gizlilik için yalnızca ad ya da ad ve soyadının baş harfi yeterlidir (ör. Ayşe K.). Her öğrenciye otomatik olarak farklı bir hayvan resmi verilir; resme tıklayarak değiştirebilirsiniz.</p><div><button class="b" id="addSt">Ekle</button></div></div>
+    </div>
+
+    <div id="t-kod" hidden>
+      <style>
+      .code{text-align:center;padding:40px 20px}
+      .code .k{font:700 clamp(60px,12vw,140px)/1 Fredoka,sans-serif;letter-spacing:.12em;color:var(--accent)}
+      .code ol{display:inline-block;text-align:start;color:var(--mut);margin:18px auto 0}
+      </style>
+      <div class="card code"><div style="color:var(--mut);font-weight:600">Sınıf kodu</div><div class="k" id="bigCode"></div>
+        <ol><li>Öğrenci bilgisayarında siteyi açın.</li><li>Bu kodu bir kez yazıp "Bağla"ya basın.</li><li>Çocuklar sonra yalnızca kendi resimlerine tıklayarak girer.</li></ol></div>
+      <div class="card" style="margin-top:16px;display:grid;gap:10px"><h3 style="margin:0">Sınıf ayarları</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="rename" maxlength="40" style="max-width:280px"><button class="b alt" id="renameBtn">Adı kaydet</button></div>
+        <div><button class="b danger" id="delCls">Sınıfı ve tüm kayıtlarını sil</button></div></div>
+    </div>
+  </section>
+  <section id="noCls" class="card empty" hidden>Başlamak için soldan yeni bir sınıf oluşturun.</section>
+</div>
+</div>
+
+<script src="ortak/firebase-ayar.js"></script>
+<script src="ortak/uygulamalar.js"></script>
+<script src="ortak/kayit.js"></script>
+<script src="ortak/robot-cizim.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=Kayit.ogretmen;
+let user=null,classes=[],cur=null,prog={},sel=null,tab='ilerleme',timer=null;
+const TABS=[['ilerleme','İlerleme'],['takilan','Takıldığı yerler'],['robot','Robot galerisi'],['ogrenci','Öğrenciler'],['kod','Sınıf kodu']];
+
+/* yardımcılar */
+const ms=v=>!v?0:typeof v==='number'?v:v.toMillis?v.toMillis():v.seconds?v.seconds*1000:0;
+function once(v){const t=ms(v);if(!t)return'<span class="never">hiç girmedi</span>';const d=(Date.now()-t)/60000;
+ if(d<2)return'şimdi';if(d<60)return Math.round(d)+' dk önce';if(d<1440)return Math.round(d/60)+' sa önce';if(d<2880)return'dün';return new Date(t).toLocaleDateString('tr-TR')}
+const dk=s=>{s=s||0;return s<60?(s?'<1 dk':'0 dk'):Math.round(s/60)+' dk'};
+const lvOf=(p,app)=>((p&&p.apps&&p.apps[app]&&p.apps[app].lv)||{});
+const takildi=l=>!!l&&((!l.s&&((l.t||0)>=3||(l.h||0)>=2))||(l.t||0)>=6||(l.h||0)>=3);
+function ozet(p,a){const lv=lvOf(p,a.key);let s=0,n=0,st=0;a.seviyeler.forEach(x=>{const l=lv[x.id];if(l&&l.s){s+=l.s;n++}if(takildi(l))st++});return{s,n,st,max:a.seviyeler.length*3,time:(p&&p.apps&&p.apps[a.key]&&p.apps[a.key].time)||0}}
+const totalTime=p=>UYGULAMALAR.reduce((t,a)=>t+ozet(p,a).time,0);
+const sid=()=>{let k='';crypto.getRandomValues(new Uint32Array(8)).forEach(x=>k+='abcdefghijkmnopqrstuvwxyz23456789'[x%33]);return k};
+function hata(e){const c=e&&e.code||'';return({'auth/invalid-credential':'E-posta ya da şifre hatalı.','auth/wrong-password':'E-posta ya da şifre hatalı.','auth/user-not-found':'Bu e-postayla bir hesap yok.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var. Giriş yapın.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/invalid-email':'E-posta adresi geçersiz.','auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekleyin.','auth/operation-not-allowed':'Firebase\'de e-posta/şifre girişi açık değil (KURULUM.md 3. adım).','permission-denied':'Yetki hatası: Firestore kuralları yüklenmemiş olabilir (KURULUM.md 4. adım).'})[c]||('Bir hata oluştu: '+(e&&e.message||e))}
+
+/* giriş */
+let yeniMod=false;
+$('gYeni').onclick=()=>{yeniMod=!yeniMod;$('gBtn').textContent=yeniMod?'Hesap oluştur':'Giriş yap';$('gYeni').textContent=yeniMod?'Zaten hesabım var':'Yeni hesap oluştur';$('gErr').textContent=''};
+$('gUnut').onclick=async()=>{const e=$('gE').value.trim();if(!e){$('gErr').textContent='Önce e-posta adresinizi yazın.';return}try{await T.sifreUnuttum(e);$('gErr').style.color='var(--ok)';$('gErr').textContent='Şifre sıfırlama e-postası gönderildi.'}catch(x){$('gErr').style.color='';$('gErr').textContent=hata(x)}};
+$('gForm').onsubmit=async ev=>{ev.preventDefault();$('gErr').style.color='';$('gErr').textContent='';$('gBtn').disabled=true;
+ try{user=yeniMod?await T.kayitOl($('gE').value.trim(),$('gS').value):await T.giris($('gE').value.trim(),$('gS').value);await basla()}catch(x){$('gErr').textContent=hata(x)}$('gBtn').disabled=false};
+$('cikis').onclick=async()=>{clearInterval(timer);await T.cikis();location.reload()};
+
+async function basla(){
+ $('giris').hidden=true;$('app').hidden=false;$('who').textContent=Kayit.mod==='yerel'?'':(user.email||'');$('modeTag').hidden=Kayit.mod!=='yerel';$('cikis').hidden=Kayit.mod==='yerel';
+ try{classes=await T.siniflar(user.uid)}catch(e){classes=[];alertCard(hata(e))}
+ classes.sort((a,b)=>(a.name||'').localeCompare(b.name||'','tr'));
+ const last=localStorage.getItem('ogretmen-sinif');
+ renderCls();
+ const c=classes.find(x=>x.code===last)||classes[0];
+ if(c)secSinif(c.code);else{$('view').hidden=true;$('noCls').hidden=false}
+}
+function alertCard(t){$('noCls').hidden=false;$('noCls').textContent=t}
+function renderCls(){
+ $('cls').innerHTML=classes.length?classes.map(c=>`<button data-c="${esc(c.code)}" class="${cur&&cur.code===c.code?'on':''}">${esc(c.name)}<span>${(c.students||[]).length} öğrenci</span></button>`).join(''):'<div style="color:var(--mut);font-size:14px">Henüz sınıf yok.</div>';
+ $('cls').querySelectorAll('button').forEach(b=>b.onclick=()=>secSinif(b.dataset.c));
+}
+$('newc').onsubmit=async ev=>{ev.preventDefault();const name=$('newName').value.trim();if(!name)return;
+ let code;do{code=T.yeniKod()}while(classes.some(c=>c.code===code));
+ const c={code,name,students:[],teacher:user.uid};
+ try{await T.sinifKaydet(code,c,user.uid);classes.push(c);$('newName').value='';renderCls();tab='ogrenci';secSinif(code)}catch(e){alert(hata(e))}};
+
+async function secSinif(code){
+ cur=classes.find(c=>c.code===code);if(!cur)return;sel=null;localStorage.setItem('ogretmen-sinif',code);
+ $('noCls').hidden=true;$('view').hidden=false;$('vName').textContent=cur.name;renderCls();
+ await yenile();
+ clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&(tab==='ilerleme'||tab==='takilan'))yenile()},30000);
+}
+async function yenile(){
+ try{prog=await T.ilerlemeler(cur.code)}catch(e){prog={};console.warn(e)}
+ $('upd').textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ render();
+}
+$('yenile').onclick=yenile;
+
+function render(){
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');
+ $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+ TABS.forEach(([k])=>$('t-'+k).hidden=k!==tab);
+ $('live').hidden=!(tab==='ilerleme'||tab==='takilan');$('csv').hidden=tab!=='ilerleme';
+ ({ilerleme:rIlerleme,takilan:rTakilan,robot:rRobot,ogrenci:rOgrenci,kod:rKod})[tab]();
+}
+const students=()=>[...(cur.students||[])].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+
+/* İLERLEME */
+function rIlerleme(){
+ const st=students(),now=Date.now();
+ const today=st.filter(s=>{const t=ms(prog[s.id]&&prog[s.id].last);return t&&now-t<12*3600e3}).length;
+ const stuck=st.filter(s=>UYGULAMALAR.some(a=>ozet(prog[s.id],a).st)).length;
+ const avg=st.length?Math.round(st.reduce((t,s)=>t+totalTime(prog[s.id]),0)/st.length/60):0;
+ const starsAll=st.reduce((t,s)=>t+UYGULAMALAR.reduce((u,a)=>u+ozet(prog[s.id],a).s,0),0);
+ $('kpis').innerHTML=[[st.length,'öğrenci'],[today,'bugün giriş yapan'],[avg+' dk','öğrenci başına ortalama süre'],[starsAll,'toplam yıldız'],[stuck,'takılan öğrenci']].map(([b,s],i)=>`<div class="kpi"><b style="${i===4&&stuck?'color:var(--warn)':''}">${b}</b><span>${s}</span></div>`).join('');
+ $('thead').innerHTML=`<tr><th>Öğrenci</th>${UYGULAMALAR.map(a=>`<th>${esc(a.ad)}</th>`).join('')}<th>Süre</th><th>Son giriş</th></tr>`;
+ $('tbody').innerHTML=st.length?st.map(s=>{const p=prog[s.id];return `<tr data-s="${esc(s.id)}" class="${sel===s.id?'sel':''}"><td><span class="nm"><span class="an">${esc(s.animal)}</span>${esc(s.name)}</span></td>${UYGULAMALAR.map(a=>{const o=ozet(p,a);return `<td><div class="pb"><span class="t"><i style="width:${Math.round(o.s/o.max*100)}%;background:${a.renk}"></i></span><small>★ ${o.s} · ${o.n}/${a.seviyeler.length}</small>${o.st?`<span class="flag">${o.st} takıldı</span>`:''}</div></td>`}).join('')}<td>${dk(totalTime(p))}</td><td>${once(p&&p.last)}</td></tr>`}).join(''):`<tr><td colspan="${UYGULAMALAR.length+3}" class="empty">Öğrenci yok. "Öğrenciler" sekmesinden ekleyin.</td></tr>`;
+ $('tbody').querySelectorAll('tr[data-s]').forEach(r=>r.onclick=()=>{sel=sel===r.dataset.s?null:r.dataset.s;rIlerleme();if(sel)$('det').scrollIntoView({behavior:'smooth',block:'nearest'})});
+ rDetay();
+}
+function rDetay(){
+ const s=sel&&(cur.students||[]).find(x=>x.id===sel);$('det').hidden=!s;if(!s)return;
+ const p=prog[s.id];
+ $('det').innerHTML=`<h3><span style="font-size:30px">${esc(s.animal)}</span>${esc(s.name)}</h3><div class="sub">Son giriş: ${once(p&&p.last)} · Toplam süre: ${dk(totalTime(p))}</div>`+
+ UYGULAMALAR.map(a=>{const lv=lvOf(p,a.key),o=ozet(p,a);let g='';
+  return `<div class="apz"><h4>${esc(a.ad)}<small>★ ${o.s}/${o.max} · ${o.n}/${a.seviyeler.length} seviye · ${dk(o.time)}</small></h4><div class="lvg">${a.seviyeler.map(x=>{const l=lv[x.id]||{};const hd=x.grp!==g?(g=x.grp,`<div class="g">${esc(x.grp)}</div>`):'';
+   return hd+`<div class="sq ${l.s?'s'+l.s:''} ${takildi(l)?'stuck':''}" title="${esc((x.ikon||'')+' '+x.ad)}: ${l.s||0} yıldız, ${l.t||0} deneme, ${l.h||0} ipucu${l.e?', '+l.e+' hata':''}"><b>${x.ikon||esc(x.ad)}</b>${l.s?'★'.repeat(l.s):'·'}<br><small>${l.t||0}▶ ${l.h||0}💡</small></div>`}).join('')}</div></div>`}).join('')+
+ `<div class="legend"><span><i style="background:#eef2f7"></i>başlanmadı</span><span><i style="background:#fef3c7"></i>1 yıldız</span><span><i style="background:#bbf7d0"></i>2 yıldız</span><span><i style="background:#4ade80"></i>3 yıldız</span><span><i style="border:2px solid var(--warn)"></i>takıldı</span><span>▶ deneme · 💡 ipucu</span></div>
+ <div class="rowb"><button class="b danger" id="resetSt">Bu öğrencinin kayıtlarını sıfırla</button></div>`;
+ confirmBtn($('resetSt'),'Emin misiniz? Tekrar basın',async()=>{try{await T.ilerlemeSil(cur.code,s.id);await yenile()}catch(e){alert(hata(e))}});
+}
+function confirmBtn(b,msg,fn){let armed=false,t;const orig=b.textContent;b.onclick=()=>{if(!armed){armed=true;b.classList.add('sure');b.textContent=msg;t=setTimeout(()=>{armed=false;b.classList.remove('sure');b.textContent=orig},4000);return}clearTimeout(t);fn()}}
+$('csv').onclick=()=>{
+ const head=['Öğrenci',...UYGULAMALAR.flatMap(a=>[a.ad+' yıldız',a.ad+' seviye',a.ad+' takıldı',a.ad+' süre (dk)']),'Son giriş'];
+ const rows=students().map(s=>{const p=prog[s.id];return [s.name,...UYGULAMALAR.flatMap(a=>{const o=ozet(p,a);return[o.s,o.n,o.st,Math.round(o.time/60)]}),ms(p&&p.last)?new Date(ms(p.last)).toLocaleString('tr-TR'):'']});
+ const csv='\ufeff'+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=(cur.name||'sinif').replace(/[^\p{L}\p{N}\- ]/gu,'')+' ilerleme.csv';document.body.appendChild(a);a.click();a.remove();
+};
+addEventListener('claude:export',e=>e.detail.setRows('#tbody',students().map(s=>{const p=prog[s.id],r={'Öğrenci':s.name};UYGULAMALAR.forEach(a=>{const o=ozet(p,a);r[a.ad]=`${o.s} yıldız, ${o.n} seviye`});r['Süre']=Math.round(totalTime(p)/60)+' dk';return r})));
+
+/* TAKILDIĞI YERLER */
+function rTakilan(){
+ const st=students();
+ $('hard').innerHTML=UYGULAMALAR.map(a=>{
+  const rows=a.seviyeler.map(x=>{let k=0,t=0,h=0;st.forEach(s=>{const l=lvOf(prog[s.id],a.key)[x.id];if(l){t+=l.t||0;h+=l.h||0}if(takildi(l))k++});return{x,k,t,h}}).filter(r=>r.k||r.h).sort((a,b)=>b.k-a.k||b.h-a.h).slice(0,6);
+  const mx=Math.max(1,...rows.map(r=>r.k));
+  return `<div class="card"><h3>${esc(a.ad)}: zor seviyeler</h3><div class="hl">${rows.length?rows.map(r=>`<div class="hr"><div><b>${r.x.ikon?r.x.ikon+' ':''}${esc(r.x.grp==='Duraklar'?r.x.ad:r.x.grp+' · '+r.x.ad)}</b><br><small>${r.k} öğrenci takıldı · ${r.h} ipucu · ${r.t} deneme</small></div><span class="t"><i style="width:${r.k/mx*100}%"></i></span></div>`).join(''):'<div style="color:var(--mut)">Henüz takılan yok.</div>'}</div></div>`}).join('');
+ const list=st.map(s=>{const items=UYGULAMALAR.flatMap(a=>a.seviyeler.filter(x=>takildi(lvOf(prog[s.id],a.key)[x.id])).map(x=>`${a.ad}: ${x.grp==='Duraklar'?x.ad:x.grp+' '+x.ad}`));return{s,items}}).filter(r=>r.items.length);
+ $('stuckList').innerHTML=list.length?list.map(r=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)"><span class="nm" style="min-width:150px"><span class="an">${esc(r.s.animal)}</span>${esc(r.s.name)}</span><div class="chips">${r.items.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div>`).join(''):'<div style="color:var(--mut)">Takılan öğrenci yok.</div>';
+}
+
+/* ROBOT GALERİSİ */
+function rRobot(){
+ const ok=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),RC=window.RobotCizim;
+ const items=students().map(s=>{const r=prog[s.id]&&prog[s.id].apps&&prog[s.id].apps.robot&&prog[s.id].apps.robot.extra&&prog[s.id].apps.robot.extra.robot;return{s,r}}).filter(x=>x.r&&x.r.p);
+ $('gal').innerHTML=items.length?items.map(({s,r})=>{
+  const t={p:{},c:{},d:{},st:[]};
+  Object.keys(r.p||{}).forEach(k=>{const typ={ant:'ant',head:'head',body:'body',armL:'arm',armR:'arm',legs:'legs'}[k];if(typ&&RC.P[typ][r.p[k]])t.p[k]=r.p[k]});
+  Object.keys(r.c||{}).forEach(k=>{if(ok(r.c[k]))t.c[k]=r.c[k]});Object.keys(r.d||{}).forEach(k=>{if(RC.PAT[r.d[k]])t.d[k]=r.d[k]});
+  t.st=(r.st||[]).filter(x=>x&&RC.STK[x.k]&&isFinite(x.x)&&isFinite(x.y)).slice(0,10).map(x=>({k:x.k,x:+x.x,y:+x.y}));
+  const done=['ant','head','body','armL','armR','legs'].every(k=>t.p[k]);
+  return `<div class="rc">${RC.robotSVG(t,done?'alive':'')}<span class="pl">${esc(r.name||'')}</span><span class="sn">${esc(s.animal)} ${esc(s.name)}</span></div>`}).join(''):'<div class="empty">Henüz robot yapan öğrenci yok.</div>';
+}
+
+/* ÖĞRENCİLER */
+let pickFor=null;
+function rOgrenci(){
+ const st=students(),used=new Set(st.map(s=>s.animal));
+ $('sl').innerHTML=st.length?st.map(s=>`<div class="si" data-s="${esc(s.id)}"><button class="av" data-pick="${esc(s.id)}" title="Resmi değiştir">${esc(s.animal)}</button><input type="text" value="${esc(s.name)}" maxlength="30" data-nm="${esc(s.id)}" aria-label="Öğrenci adı"><button class="b alt" data-save="${esc(s.id)}" hidden>Kaydet</button><button class="b danger" data-del="${esc(s.id)}">Sil</button>${pickFor===s.id?`<div class="pick">${HAYVANLAR.map(h=>`<button data-h="${h}" ${used.has(h)&&h!==s.animal?'disabled':''}>${h}</button>`).join('')}</div>`:''}</div>`).join(''):'<div class="empty">Henüz öğrenci yok.</div>';
+ $('sl').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{pickFor=pickFor===b.dataset.pick?null:b.dataset.pick;rOgrenci()});
+ $('sl').querySelectorAll('[data-h]').forEach(b=>b.onclick=async()=>{const s=cur.students.find(x=>x.id===pickFor);s.animal=b.dataset.h;pickFor=null;await kaydet();rOgrenci()});
+ $('sl').querySelectorAll('[data-nm]').forEach(i=>i.oninput=()=>{$('sl').querySelector(`[data-save="${i.dataset.nm}"]`).hidden=false});
+ $('sl').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const s=cur.students.find(x=>x.id===b.dataset.save),v=$('sl').querySelector(`[data-nm="${b.dataset.save}"]`).value.trim();if(!v)return;s.name=v;await kaydet();rOgrenci()});
+ $('sl').querySelectorAll('[data-del]').forEach(b=>confirmBtn(b,'Emin misiniz?',async()=>{const id=b.dataset.del;cur.students=cur.students.filter(x=>x.id!==id);await kaydet();try{await T.ilerlemeSil(cur.code,id)}catch(e){}delete prog[id];rOgrenci()}));
+}
+$('addSt').onclick=async()=>{
+ const names=$('newSt').value.split(/\r?\n/).map(x=>x.trim().slice(0,30)).filter(Boolean);if(!names.length)return;
+ cur.students=cur.students||[];const used=new Set(cur.students.map(s=>s.animal));
+ names.forEach(n=>{const a=HAYVANLAR.find(h=>!used.has(h))||HAYVANLAR[cur.students.length%HAYVANLAR.length];used.add(a);cur.students.push({id:sid(),name:n,animal:a})});
+ if(await kaydet()){$('newSt').value='';rOgrenci();renderCls()}
+};
+async function kaydet(){try{await T.sinifKaydet(cur.code,cur,user.uid);return true}catch(e){alert(hata(e));return false}}
+
+/* SINIF KODU */
+function rKod(){
+ $('bigCode').textContent=cur.code;$('rename').value=cur.name;
+ confirmBtn($('delCls'),'Tüm kayıtlar silinecek. Emin misiniz?',async()=>{try{await T.sinifSil(cur.code);classes=classes.filter(c=>c.code!==cur.code);cur=null;localStorage.removeItem('ogretmen-sinif');tab='ilerleme';renderCls();if(classes[0])secSinif(classes[0].code);else{$('view').hidden=true;$('noCls').hidden=false;$('noCls').textContent='Başlamak için soldan yeni bir sınıf oluşturun.'}}catch(e){alert(hata(e))}});
+}
+$('renameBtn').onclick=async()=>{const v=$('rename').value.trim();if(!v)return;cur.name=v;if(await kaydet()){$('vName').textContent=v;renderCls()}};
+
+/* açılış */
+(async()=>{user=await T.kim();if(user)basla();else $('giris').hidden=false})();
+}
+</script>
+</body>
+</html>

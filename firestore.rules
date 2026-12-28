@@ -1,0 +1,30 @@
+rules_version = '2';
+// Bilişim sınıfı — Firestore güvenlik kuralları
+// Öğrenciler anonim girişle, öğretmenler e-posta/şifreyle girer.
+// Sınıf listesi yalnızca sınıf kodunu bilen biri tarafından okunabilir (kodla tek belge okuma).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function girisVar() { return request.auth != null; }
+    function ogretmen() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password'; }
+
+    match /classes/{code} {
+      allow get: if girisVar();
+      allow list: if ogretmen() && resource.data.teacher == request.auth.uid;
+      allow create: if ogretmen() && request.resource.data.teacher == request.auth.uid;
+      allow update: if ogretmen() && resource.data.teacher == request.auth.uid
+                    && request.resource.data.teacher == request.auth.uid;
+      allow delete: if ogretmen() && resource.data.teacher == request.auth.uid;
+
+      match /progress/{sid} {
+        function sinifSahibi() {
+          return get(/databases/$(database)/documents/classes/$(code)).data.teacher == request.auth.uid;
+        }
+        allow get: if girisVar();
+        allow list, delete: if ogretmen() && sinifSahibi();
+        allow create, update: if girisVar()
+                              && exists(/databases/$(database)/documents/classes/$(code));
+      }
+    }
+  }
+}
