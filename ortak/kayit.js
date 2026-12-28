@@ -88,13 +88,14 @@
   let ogr = null; try { ogr = JSON.parse(sessionStorage.getItem(SK)); } catch (e) {}
   let onbellek = null, kuyruk = [], zaman = null, sureApp = null, sureBek = 0;
   const izle = !!(ogr && ogr.preview);
-  const hazir = ogr ? depo.ilerleme(ogr.code, ogr.sid).then(d => { onbellek = d || {}; return onbellek; }).catch(e => { console.warn('Kayıt okunamadı', e); onbellek = {}; return onbellek; }) : Promise.resolve(null);
+  let rozetOnce = null;
+  const hazir = ogr ? depo.ilerleme(ogr.code, ogr.sid).then(d => { onbellek = d || {}; if (window.ROZET_KAZANILAN) rozetOnce = new Set(window.ROZET_KAZANILAN(onbellek)); return onbellek; }).catch(e => { console.warn('Kayıt okunamadı', e); onbellek = {}; return onbellek; }) : Promise.resolve(null);
 
   function ekle(ops) {
     if (!ogr || izle) return;
     hazir.then(() => {
       const o = typeof ops === 'function' ? ops() : ops; if (!o || !o.length) return;
-      uygula(onbellek, o); kuyruk.push(...o);
+      uygula(onbellek, o); kuyruk.push(...o); rozetKontrol();
       clearTimeout(zaman); zaman = setTimeout(gonder, 5000);
     });
   }
@@ -109,6 +110,48 @@
   addEventListener('pagehide', gonder);
   document.addEventListener('visibilitychange', () => { if (document.hidden) gonder(); });
   const lv = (app, id, alan) => `apps.${app}.lv.${String(id).replace(/[.\s]/g, '_')}.${alan}`;
+
+  /* ---------- rozet kutlaması ---------- */
+  const gorulenK = () => `rozet-gorulen@${ogr.code}.${ogr.sid}`;
+  function gorulenler() { try { return JSON.parse(localStorage.getItem(gorulenK())) || []; } catch (e) { return []; } }
+  function goruldu(id) { if (!ogr || izle) return; const g = gorulenler(); if (!g.includes(id)) { g.push(id); try { localStorage.setItem(gorulenK(), JSON.stringify(g)); } catch (e) {} } }
+  function rozetKontrol() {
+    if (!window.ROZET_KAZANILAN || !rozetOnce) return;
+    const yeni = window.ROZET_KAZANILAN(onbellek).filter(x => !rozetOnce.has(x));
+    yeni.forEach((id, i) => { rozetOnce.add(id); setTimeout(() => rozetGoster(id), 1600 + i * 3800); });
+  }
+  function rozetGoster(id) {
+    const r = (window.ROZETLER || []).find(x => x.id === id); if (!r) return;
+    goruldu(id);
+    const o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:9600;display:grid;place-items:center;background:rgba(15,23,42,.45);cursor:pointer';
+    o.innerHTML = `<div style="background:#fff;border-radius:32px;padding:26px 34px 22px;text-align:center;box-shadow:0 12px 0 rgba(0,0,0,.2);font:700 26px/1.2 Lexend,system-ui,sans-serif;color:#1f2937"><div style="width:170px;margin:0 auto 6px">${window.ROZET_SVG(r)}</div>${r.ad}</div>`;
+    document.body.appendChild(o);
+    const k = o.firstElementChild;
+    k.animate([{ transform: 'scale(.3) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(4deg)', opacity: 1, offset: .7 }, { transform: 'scale(1) rotate(0)' }], { duration: 650, easing: 'ease-out' });
+    k.firstElementChild.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(0)' }], { duration: 900, delay: 650, iterations: 2 });
+    try { const a = new AudioContext(); [523, 659, 784, 1047, 1319].forEach((f, i) => { const os = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * .1; os.type = 'triangle'; os.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); os.connect(g).connect(a.destination); os.start(t); os.stop(t + .3); }); } catch (e) {}
+    const kapat = () => { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => o.remove(); };
+    o.onclick = kapat; setTimeout(kapat, 3400);
+  }
+
+  /* ---------- ders modu ---------- */
+  let sinifP = null;
+  const sinifAl = force => { if (!ogr) return Promise.resolve(null); if (!sinifP || force) sinifP = depo.sinif(ogr.code).catch(() => null); return sinifP; };
+  function dersHesapla(c, app) {
+    const d = c && c.ders; if (!d || !d.aktif) return { acik: true, max: null };
+    const a = (d.apps || {})[app] || {};
+    return { acik: a.acik !== false, max: a.max ? Math.max(1, parseInt(a.max, 10) || 0) || null : null };
+  }
+  function kapaliEkran(goster) {
+    let o = document.getElementById('dersKapali');
+    if (!goster) { o && o.remove(); return; }
+    if (o) return;
+    o = document.createElement('div'); o.id = 'dersKapali';
+    o.style.cssText = 'position:fixed;inset:0;z-index:9700;display:grid;place-items:center;background:rgba(15,23,42,.82)';
+    o.innerHTML = `<div style="text-align:center"><svg viewBox="0 0 24 24" width="150" height="150"><rect x="4" y="10" width="16" height="12" rx="3" fill="#facc15"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#facc15" stroke-width="2.6" fill="none"/><circle cx="12" cy="15.5" r="1.8" fill="#713f12"/></svg><a href="${KOK}index.html#menu" aria-label="Uygulamalara dön" style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:50%;background:#22c55e;margin-top:24px;box-shadow:0 8px 0 rgba(0,0,0,.3)"><svg viewBox="0 0 24 24" width="60" height="60"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z" fill="#fff"/></svg></a></div>`;
+    document.body.appendChild(o);
+  }
 
   function rozet() {
     if (!ogr || document.getElementById('kayitRozet')) return;
@@ -154,6 +197,19 @@
       setInterval(gonder, 120000);
     },
     gonder,
+    rozetGorulenler: () => ogr ? gorulenler() : [],
+    rozetGoruldu: goruldu,
+    rozetGoster,
+    sinifAl,
+    dersHesapla,
+    ders: app => sinifAl().then(c => dersHesapla(c, app)),
+    /* ders modu değişikliklerini izler: kapalıysa kilit ekranı gösterir, seviye sınırını cb ile bildirir */
+    dersIzle(app, cb) {
+      if (!ogr) { cb && cb({ acik: true, max: null }); return; }
+      let son = '';
+      const bak = async f => { const d = dersHesapla(await sinifAl(f), app), s = JSON.stringify(d); if (s !== son) { son = s; const go = () => kapaliEkran(!d.acik); document.body ? go() : document.addEventListener('DOMContentLoaded', go); cb && cb(d); } };
+      bak(false); setInterval(() => { if (!document.hidden) bak(true); }, 30000);
+    },
 
     /* portal */
     sinifBul: depo.sinif,
@@ -187,7 +243,7 @@
         return (await f.F.getDocs(q)).docs.map(x => ({ code: x.id, ...x.data() }));
       },
       async sinifKaydet(code, veri, uid) {
-        const f = await fb(); const v = { name: veri.name, students: veri.students, teacher: uid };
+        const f = await fb(); const v = { name: veri.name, students: veri.students, teacher: uid, ders: veri.ders || null };
         if (!f) { const d = L.al(); d.classes[code] = v; L.yaz(d); return; }
         await f.F.setDoc(f.F.doc(f.db, 'classes', code), v);
       },

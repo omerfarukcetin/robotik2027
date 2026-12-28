@@ -329,6 +329,7 @@ button{font-family:inherit;font-weight:800;border:0}
 @media (max-width:900px){.s-hero h1{font-size:56px}.tk{height:76px;min-width:76px;font-size:48px}.tk.ms{width:66px;min-width:66px}.prog{width:150px}}
 </style>
 <script src="../../ortak/firebase-ayar.js"></script>
+<script src="../../ortak/rozetler.js"></script>
 <script src="../../ortak/kayit.js"></script>
 </head>
 <body>
@@ -1033,7 +1034,7 @@ function openPanel(){const l=LS();if(!l)return;
 $('#bResume').onclick=()=>{PAUSED=false;$('#pause').classList.remove('on');startClock()};
 
 /* ---------- başlat ---------- */
-if(KY&&KY.ogrenci){if(!save.lastName)save.lastName=KY.ogrenci.name;KY.takip('fare');
+if(KY&&KY.ogrenci){if(!save.lastName)save.lastName=KY.ogrenci.name;KY.takip('fare');KY.dersIzle('fare');
  KY.yukle('fare').then(d=>{const lv=d.lv||{};let ch=false;for(const k in lv){if(lv[k]&&lv[k].s>(save.stars[k]||0)){save.stars[k]=lv[k].s;ch=true}}if(ch){persist();if($('#games')&&$('#games').classList.contains('on'))renderGames()}});}
 setVoiceBtns();renderStart();
 window.__fm={ST,startStation,showMap,showCert,openPanel,get cur(){return cur}};

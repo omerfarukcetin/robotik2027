@@ -18,6 +18,7 @@ svg{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="../../ortak/firebase-ayar.js"></script>
+<script src="../../ortak/rozetler.js"></script>
 <script src="../../ortak/kayit.js"></script>
 </head>
 <body>
@@ -311,7 +312,7 @@ $('homeBtn').onclick=()=>{if(busy)return;clearTimeout(idle);renderMap();show('ma
 function renderMap(){
  const ic={hand:`<span style="width:34px">${S.hand}</span>`,arrow:`<span style="width:34px;background:var(--R);border-radius:8px">${S.arrow}</span>`,obs:A('obs'),item:A('item')};
  $('map').innerHTML=CH.map((c,ci)=>`<section class="ch"><h2><i>${ic[c.ic]}</i>${c.n}</h2><div class="lv">${LV.map((l,i)=>l.c===ci?`<button data-l="${i}" class="${stars[i]?'done':''}" aria-label="Seviye ${i+1}">${i+1}<small>${[1,2,3].map(k=>S.star(k<=(stars[i]||0)?'#ffd23f':'rgba(0,0,0,.15)')).join('')}</small></button>`:'').join('')}</div></section>`).join('');
- $('map').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>open(+b.dataset.l));
+ $('map').querySelectorAll('[data-l]').forEach(b=>{if(kilitli(+b.dataset.l)){b.disabled=true;b.style.cssText+=';opacity:.45;filter:grayscale(1);cursor:not-allowed';b.innerHTML=(+b.dataset.l+1)+"<svg viewBox=\"0 0 24 24\" style=\"width:22px;height:22px;display:block;margin:2px auto 0\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\" fill=\"currentColor\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\" stroke=\"currentColor\" stroke-width=\"2.4\" fill=\"none\"/></svg>"}else b.onclick=()=>open(+b.dataset.l)});
 }
 
 /* çözücü: en kısa yol (eşyalar + hedef) */
@@ -328,7 +329,9 @@ function solve(p,m){
 }
 
 /* seviye */
+let DERS={acik:true,max:null};const kilitli=i=>DERS.max!=null&&i>=DERS.max;
 function open(i,keep){
+ if(kilitli(i)){renderMap();show('map');return}
  cur=i;lv=LV[i];grid=lv.g;busy=false;items=[];
  if(!keep)prog=[];
  grid.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='M')start=[x,y];if(c==='C')goal=[x,y];if(c==='S')items.push([x,y])}));
@@ -534,7 +537,7 @@ function hint(){
 
 /* başlangıç */
 applyTheme();
-if(KY&&KY.ogrenci){KY.takip('kod');KY.yukle('kod').then(d=>{const lv=d.lv||{};for(const k in lv){if(lv[k]&&lv[k].s)stars[k]=Math.max(stars[k]||0,lv[k].s)}if(d.extra&&d.extra.set&&TH[d.extra.set.th]){Object.assign(set,d.extra.set)}save();applyTheme();if(!$('map').hidden)renderMap()})}
+if(KY&&KY.ogrenci){KY.takip('kod');KY.dersIzle('kod',d=>{DERS=d;if(!$('map').hidden)renderMap();if(!$('game').hidden&&kilitli(cur)){renderMap();show('map')}});KY.yukle('kod').then(d=>{const lv=d.lv||{};for(const k in lv){if(lv[k]&&lv[k].s)stars[k]=Math.max(stars[k]||0,lv[k].s)}if(d.extra&&d.extra.set&&TH[d.extra.set.th]){Object.assign(set,d.extra.set)}save();applyTheme();if(!$('map').hidden)renderMap()})}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({cur:$('game').hidden?null:cur,prog}));
 const boot=d=>{if(d&&d.cur!=null&&LV[d.cur]){prog=Array.isArray(d.prog)?d.prog.filter(t=>MV[t]):[];open(d.cur,true)}};

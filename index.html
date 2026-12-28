@@ -92,14 +92,25 @@ main{max-width:1240px;margin:auto;padding:16px 16px 48px}
 .bar i{display:block;height:100%;background:#ffd166;border-radius:9px}
 .cnt{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:600}
 .cnt svg{width:26px}
+.wait{grid-column:1/-1;background:#fff;border-radius:30px;padding:40px;display:grid;justify-items:center;gap:10px;box-shadow:0 8px 0 var(--line)}
+.wait svg{width:120px}
+.wall{margin-top:28px;background:#fff;border-radius:30px;padding:18px 20px;box-shadow:0 7px 0 var(--line)}
+.wall h2{margin:0 0 12px;display:flex;align-items:center;gap:10px;font-size:28px}
+.wall h2 svg{width:40px}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.md{display:grid;justify-items:center;gap:2px;text-align:center;font-size:13px;font-weight:600;color:#46607a;line-height:1.15}
+.md svg{width:72px}
+.md.off{color:#a3b4c4}
 </style>
 <main id="menu" hidden>
   <div class="hi"><div class="a" id="mA"></div><div class="n" id="mN"></div><button class="out" id="cikis" aria-label="Çıkış"><svg viewBox="0 0 24 24"><path d="M4 3h9v18H4z" fill="#93c5fd"/><path d="M13 3l6 2v14l-6 2z" fill="#2563eb"/><circle cx="16" cy="12" r="1.2" fill="#fff"/></svg></button></div>
   <div class="apps" id="apps"></div>
+  <section class="wall"><h2><svg viewBox="0 0 64 72"><circle cx="32" cy="44" r="25" fill="#facc15"/><path d="M20 2h10l6 20-10 4zM44 2H34l-6 20 10 4z" fill="#ef4444"/><circle cx="32" cy="44" r="16" fill="#fff8"/></svg><span id="wCnt"></span></h2><div class="medals" id="medals"></div></section>
 </main>
 
 <script src="ortak/firebase-ayar.js"></script>
 <script src="ortak/uygulamalar.js"></script>
+<script src="ortak/rozetler.js"></script>
 <script src="ortak/kayit.js"></script>
 <script>
 {
@@ -135,22 +146,31 @@ $('evet').onclick=async()=>{$('evet').disabled=true;try{await Kayit.giris(sinif,
 function alertBox(t){$('oN').textContent=t}
 $('cikis').onclick=async()=>{const p=Kayit.onizleme;await Kayit.cikis();if(p){window.close();location.href='ogretmen.html';return}location.hash='';location.reload()};
 
-async function menu(){
+let sonDurum='';
+async function menu(force){
  const o=Kayit.ogrenci;$('baslik').textContent=o.cls||'Bilişim Sınıfı';$('mA').textContent=o.animal;$('mN').textContent=o.name;
  goster('menu');
- if(Kayit.onizleme)document.querySelector('.top').insertAdjacentHTML('afterend','<div class="pv">Öğretmen önizlemesi: öğrencinin gördüğü ekran. Burada yapılanlar kaydedilmez. Kapatmak için kapı düğmesine basın.</div>');
- let d={};try{d=(await Kayit.ozet())||{}}catch(e){}
- $('apps').innerHTML=UYGULAMALAR.map(a=>{const lv=(d.apps&&d.apps[a.key]&&d.apps[a.key].lv)||{};const s=a.seviyeler.reduce((t,x)=>t+((lv[x.id]&&lv[x.id].s)||0),0),max=a.seviyeler.length*3;
-  return `<a class="app" href="${a.yol}" style="background:${a.renk}"><div class="pic">${PIC[a.key]}</div><b>${esc(a.ad)}</b><div class="bar"><i style="width:${Math.round(s/max*100)}%"></i></div><div class="cnt">${STAR}${s}</div></a>`}).join('');
+ if(Kayit.onizleme&&!document.querySelector('.pv'))document.querySelector('.top').insertAdjacentHTML('afterend','<div class="pv">Öğretmen önizlemesi: öğrencinin gördüğü ekran. Burada yapılanlar kaydedilmez. Kapatmak için kapı düğmesine basın.</div>');
+ let d={},c=null;try{d=(await Kayit.ozet())||{}}catch(e){}try{c=await Kayit.sinifAl(force)}catch(e){}
+ const acik=UYGULAMALAR.filter(a=>Kayit.dersHesapla(c,a.key).acik);
+ const durum=JSON.stringify(acik.map(a=>a.key));
+ if(durum!==sonDurum||!force){sonDurum=durum;
+  $('apps').innerHTML=acik.length?acik.map(a=>{const lv=(d.apps&&d.apps[a.key]&&d.apps[a.key].lv)||{};const s=a.seviyeler.reduce((t,x)=>t+((lv[x.id]&&lv[x.id].s)||0),0),max=a.seviyeler.length*3;
+   return `<a class="app" href="${a.yol}" style="background:${a.renk}"><div class="pic">${PIC[a.key]}</div><b>${esc(a.ad)}</b><div class="bar"><i style="width:${Math.round(s/max*100)}%"></i></div><div class="cnt">${STAR}${s}</div></a>`}).join('')
+   :`<div class="wait"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#16324f" stroke-width="2"/><path d="M12 6v6l4 2" stroke="#16324f" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>`;
+ }
+ const kaz=new Set(ROZET_KAZANILAN(d));
+ $('wCnt').textContent=kaz.size+' / '+ROZETLER.length;
+ $('medals').innerHTML=ROZETLER.map(r=>`<div class="md ${kaz.has(r.id)?'':'off'}" title="${esc(r.ipucu)}">${ROZET_SVG(r,kaz.has(r.id))}${esc(r.ad)}</div>`).join('');
+ if(!force&&!Kayit.onizleme){const gor=new Set(Kayit.rozetGorulenler());[...kaz].filter(x=>!gor.has(x)).forEach((id,i)=>setTimeout(()=>Kayit.rozetGoster(id),600+i*3800))}
 }
-
 /* sınıf bağlantısı: index.html?sinif=KOD açılınca kod bu bilgisayara kaydedilir, çocuk kod yazmaz */
 const prm=new URLSearchParams(location.search),lk=(prm.get('sinif')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 if(lk){localStorage.setItem(KK,lk);prm.delete('sinif');history.replaceState(null,'',location.pathname+(prm.toString()?'?'+prm:'')+location.hash)}
 const q=prm.get('onizle');
 if(q){(async()=>{const [c,s]=q.split('.');const k=await Kayit.sinifBul(c).catch(()=>null);const st=k&&(k.students||[]).find(x=>x.id===s);
  if(st){Kayit.onizle(k,st);location.replace(location.pathname+'#menu')}else{document.body.insertAdjacentHTML('afterbegin','<div class="pv">Öğrenci bulunamadı. Öğretmen panelinden tekrar deneyin.</div>')}})()}
-else if(Kayit.ogrenci)menu();
+else if(Kayit.ogrenci){menu();setInterval(()=>{if(!document.hidden)menu(true)},30000)}
 else{const k=localStorage.getItem(KK);if(k)sinifYukle(k);else goster('kurulum')}
 }
 </script>
