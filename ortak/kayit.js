@@ -87,10 +87,11 @@
   /* ---------- öğrenci oturumu ---------- */
   let ogr = null; try { ogr = JSON.parse(sessionStorage.getItem(SK)); } catch (e) {}
   let onbellek = null, kuyruk = [], zaman = null, sureApp = null, sureBek = 0;
+  const izle = !!(ogr && ogr.preview);
   const hazir = ogr ? depo.ilerleme(ogr.code, ogr.sid).then(d => { onbellek = d || {}; return onbellek; }).catch(e => { console.warn('Kayıt okunamadı', e); onbellek = {}; return onbellek; }) : Promise.resolve(null);
 
   function ekle(ops) {
-    if (!ogr) return;
+    if (!ogr || izle) return;
     hazir.then(() => {
       const o = typeof ops === 'function' ? ops() : ops; if (!o || !o.length) return;
       uygula(onbellek, o); kuyruk.push(...o);
@@ -100,7 +101,7 @@
   async function gonder() {
     clearTimeout(zaman);
     if (sureBek && sureApp && onbellek) { const o = [{ p: `apps.${sureApp}.time`, inc: sureBek }, { p: `apps.${sureApp}.last`, v: Date.now() }]; uygula(onbellek, o); kuyruk.push(...o); sureBek = 0; }
-    if (!kuyruk.length || !ogr) return;
+    if (!kuyruk.length || !ogr || izle) return;
     const ops = birlestir(kuyruk); kuyruk = [];
     try { await depo.yama(ogr.code, ogr.sid, ops); }
     catch (e) { console.warn('Kayıt gönderilemedi, tekrar denenecek', e); kuyruk = ops.concat(kuyruk); zaman = setTimeout(gonder, 8000); }
@@ -117,7 +118,9 @@
     const ik = document.createElement('span'); ik.textContent = ogr.animal || '🙂'; ik.style.cssText = 'font-size:30px;width:42px;height:42px;display:grid;place-items:center;background:#fef3c7;border-radius:50%';
     const ad = document.createElement('span'); ad.textContent = ogr.name;
     const ev = document.createElement('span'); ev.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z" fill="#2563eb"/></svg>';
-    r.append(ik, ad, ev); document.body.appendChild(r);
+    r.append(ik, ad, ev);
+    if (izle) { const z = document.createElement('span'); z.textContent = 'Önizleme · kaydedilmez'; z.style.cssText = 'font-size:13px;background:#fde68a;color:#713f12;padding:4px 8px;border-radius:12px'; r.insertBefore(z, ev); r.style.boxShadow = '0 4px 0 rgba(0,0,0,.25),0 0 0 3px #f59e0b'; }
+    document.body.appendChild(r);
   }
 
   window.Kayit = {
@@ -125,7 +128,8 @@
     kok: KOK,
     ogrenci: ogr,
     hazir,
-    anahtar: k => ogr ? `${k}@${ogr.code}.${ogr.sid}` : k,
+    onizleme: izle,
+    anahtar: k => ogr ? `${k}@${izle ? 'onizle.' : ''}${ogr.code}.${ogr.sid}` : k,
     yukle: app => hazir.then(d => (d && d.apps && d.apps[app]) || {}),
     deneme: (app, id) => ekle([{ p: lv(app, id, 't'), inc: 1 }]),
     ipucu: (app, id) => ekle([{ p: lv(app, id, 'h'), inc: 1 }]),
@@ -159,7 +163,9 @@
       sessionStorage.setItem(SK, JSON.stringify(o));
       return o;
     },
-    async cikis() { await gonder(); sessionStorage.removeItem(SK); },
+    /* öğretmen önizlemesi: öğrencinin kayıtlarını okur, hiçbir şey yazmaz */
+    onizle(sinif, st) { sessionStorage.setItem(SK, JSON.stringify({ code: sinif.code, sid: st.id, name: st.name, animal: st.animal, cls: sinif.name, preview: true })); },
+    async cikis() { await gonder(); sessionStorage.removeItem(SK); if (izle) Object.keys(localStorage).filter(k => k.includes('@onizle.')).forEach(k => localStorage.removeItem(k)); },
     ozet: async () => ogr ? (await hazir) : null,
 
     /* öğretmen */

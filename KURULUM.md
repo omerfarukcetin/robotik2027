@@ -68,6 +68,7 @@ Bu değerlerin sitede görünmesi normaldir. Firebase web projelerinde bu bilgil
 ## Öğretmen panelinde neler var
 
 - **İlerleme**: her öğrencinin uygulama başına yıldızı, bitirdiği seviye sayısı, toplam süresi ve son girişi. Bir öğrenciye tıklayınca seviye seviye yıldız, deneme ve ipucu sayıları açılır. Ders sırasında tablo 30 saniyede bir kendiliğinden yenilenir. Tablo CSV olarak indirilip Excel'de açılabilir.
+- **Öğrenci gözünden gör**: tabloda öğrenci adının yanındaki göz simgesi (ya da öğrenci ayrıntısındaki düğme) yeni bir sekmede o öğrencinin ekranını açar. Öğrencinin yıldızları ve robotu görünür, uygulamalar denenebilir. Bu modda hiçbir şey kaydedilmez, ekranın sol altında "Önizleme · kaydedilmez" yazar.
 - **Takıldığı yerler**: sınıfın en çok zorlandığı seviyeler ve öğrenci öğrenci takıldığı yerler.
 - **Robot galerisi**: öğrencilerin Robot Atölyesi'nde yaptığı robotlar.
 - **Öğrenciler**: öğrenci ekleme, ad düzeltme, resim değiştirme, silme.

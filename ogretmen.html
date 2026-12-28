@@ -98,6 +98,9 @@ input[type=text],input[type=email],input[type=password],textarea{width:100%;padd
   .pb small{color:var(--mut)}
   .flag{display:inline-block;margin-inline-start:6px;background:#fee2e2;color:var(--warn);font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px}
   .never{color:#94a3b8}
+  .eye{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--accent);margin-inline-start:4px}
+  .eye:hover{background:var(--acc2)}
+  .eye svg{width:20px}
   </style>
   <section id="view" hidden>
     <div class="head"><h2 id="vName"></h2><span class="live" id="live"><i></i>Canlı · <span id="upd"></span></span><button class="b alt" id="yenile">Yenile</button><button class="b alt" id="csv">Tabloyu indir (CSV)</button></div>
@@ -270,7 +273,8 @@ function rIlerleme(){
  const starsAll=st.reduce((t,s)=>t+UYGULAMALAR.reduce((u,a)=>u+ozet(prog[s.id],a).s,0),0);
  $('kpis').innerHTML=[[st.length,'öğrenci'],[today,'bugün giriş yapan'],[avg+' dk','öğrenci başına ortalama süre'],[starsAll,'toplam yıldız'],[stuck,'takılan öğrenci']].map(([b,s],i)=>`<div class="kpi"><b style="${i===4&&stuck?'color:var(--warn)':''}">${b}</b><span>${s}</span></div>`).join('');
  $('thead').innerHTML=`<tr><th>Öğrenci</th>${UYGULAMALAR.map(a=>`<th>${esc(a.ad)}</th>`).join('')}<th>Süre</th><th>Son giriş</th></tr>`;
- $('tbody').innerHTML=st.length?st.map(s=>{const p=prog[s.id];return `<tr data-s="${esc(s.id)}" class="${sel===s.id?'sel':''}"><td><span class="nm"><span class="an">${esc(s.animal)}</span>${esc(s.name)}</span></td>${UYGULAMALAR.map(a=>{const o=ozet(p,a);return `<td><div class="pb"><span class="t"><i style="width:${Math.round(o.s/o.max*100)}%;background:${a.renk}"></i></span><small>★ ${o.s} · ${o.n}/${a.seviyeler.length}</small>${o.st?`<span class="flag">${o.st} takıldı</span>`:''}</div></td>`}).join('')}<td>${dk(totalTime(p))}</td><td>${once(p&&p.last)}</td></tr>`}).join(''):`<tr><td colspan="${UYGULAMALAR.length+3}" class="empty">Öğrenci yok. "Öğrenciler" sekmesinden ekleyin.</td></tr>`;
+ $('tbody').innerHTML=st.length?st.map(s=>{const p=prog[s.id];return `<tr data-s="${esc(s.id)}" class="${sel===s.id?'sel':''}"><td><span class="nm"><span class="an">${esc(s.animal)}</span>${esc(s.name)}<button class="eye" data-eye="${esc(s.id)}" title="Öğrenci gözünden gör" aria-label="${esc(s.name)} gözünden gör"><svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button></span></td>${UYGULAMALAR.map(a=>{const o=ozet(p,a);return `<td><div class="pb"><span class="t"><i style="width:${Math.round(o.s/o.max*100)}%;background:${a.renk}"></i></span><small>★ ${o.s} · ${o.n}/${a.seviyeler.length}</small>${o.st?`<span class="flag">${o.st} takıldı</span>`:''}</div></td>`}).join('')}<td>${dk(totalTime(p))}</td><td>${once(p&&p.last)}</td></tr>`}).join(''):`<tr><td colspan="${UYGULAMALAR.length+3}" class="empty">Öğrenci yok. "Öğrenciler" sekmesinden ekleyin.</td></tr>`;
+ $('tbody').querySelectorAll('[data-eye]').forEach(b=>b.onclick=e=>{e.stopPropagation();gozunden(b.dataset.eye)});
  $('tbody').querySelectorAll('tr[data-s]').forEach(r=>r.onclick=()=>{sel=sel===r.dataset.s?null:r.dataset.s;rIlerleme();if(sel)$('det').scrollIntoView({behavior:'smooth',block:'nearest'})});
  rDetay();
 }
@@ -282,9 +286,11 @@ function rDetay(){
   return `<div class="apz"><h4>${esc(a.ad)}<small>★ ${o.s}/${o.max} · ${o.n}/${a.seviyeler.length} seviye · ${dk(o.time)}</small></h4><div class="lvg">${a.seviyeler.map(x=>{const l=lv[x.id]||{};const hd=x.grp!==g?(g=x.grp,`<div class="g">${esc(x.grp)}</div>`):'';
    return hd+`<div class="sq ${l.s?'s'+l.s:''} ${takildi(l)?'stuck':''}" title="${esc((x.ikon||'')+' '+x.ad)}: ${l.s||0} yıldız, ${l.t||0} deneme, ${l.h||0} ipucu${l.e?', '+l.e+' hata':''}"><b>${x.ikon||esc(x.ad)}</b>${l.s?'★'.repeat(l.s):'·'}<br><small>${l.t||0}▶ ${l.h||0}💡</small></div>`}).join('')}</div></div>`}).join('')+
  `<div class="legend"><span><i style="background:#eef2f7"></i>başlanmadı</span><span><i style="background:#fef3c7"></i>1 yıldız</span><span><i style="background:#bbf7d0"></i>2 yıldız</span><span><i style="background:#4ade80"></i>3 yıldız</span><span><i style="border:2px solid var(--warn)"></i>takıldı</span><span>▶ deneme · 💡 ipucu</span></div>
- <div class="rowb"><button class="b danger" id="resetSt">Bu öğrencinin kayıtlarını sıfırla</button></div>`;
+ <div class="rowb"><button class="b" id="eyeSt"><svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg>Öğrenci gözünden gör</button><button class="b danger" id="resetSt">Bu öğrencinin kayıtlarını sıfırla</button></div>`;
+ $('eyeSt').onclick=()=>gozunden(s.id);
  confirmBtn($('resetSt'),'Emin misiniz? Tekrar basın',async()=>{try{await T.ilerlemeSil(cur.code,s.id);await yenile()}catch(e){alert(hata(e))}});
 }
+function gozunden(id){const w=window.open(`index.html?onizle=${encodeURIComponent(cur.code)}.${encodeURIComponent(id)}`,'_blank');if(!w)location.href=`index.html?onizle=${encodeURIComponent(cur.code)}.${encodeURIComponent(id)}`}
 function confirmBtn(b,msg,fn){let armed=false,t;const orig=b.textContent;b.onclick=()=>{if(!armed){armed=true;b.classList.add('sure');b.textContent=msg;t=setTimeout(()=>{armed=false;b.classList.remove('sure');b.textContent=orig},4000);return}clearTimeout(t);fn()}}
 $('csv').onclick=()=>{
  const head=['Öğrenci',...UYGULAMALAR.flatMap(a=>[a.ad+' yıldız',a.ad+' seviye',a.ad+' takıldı',a.ad+' süre (dk)']),'Son giriş'];
