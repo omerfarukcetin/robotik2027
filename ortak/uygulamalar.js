@@ -23,6 +23,11 @@
     {
       key: 'robot', ad: 'Robot Atölyesi', yol: 'uygulamalar/robot-atolyesi/index.html', renk: '#0e5a5f', ikon: '🤖',
       seviyeler: seri([['Git', 14], ['Taşı', 14]])
+    },
+    {
+      key: 'dino', ad: 'Dino Taşıma', yol: 'uygulamalar/dino-tasima/index.html', renk: '#1d6a42', ikon: '🦕',
+      seviyeler: ['İlk taşıma', 'Yukarıdaki yuva', 'Renkli yuvalar', 'Lav gölü', 'Kaya duvarı', 'Kayan yuva', 'Uçan sürüngenler', 'Dar mağara', 'Renkli kaydırak', 'Büyük macera']
+        .map((ad, i) => ({ id: String(i), ad: (i + 1) + '. ' + ad, grp: 'Bölümler' }))
     }
   ];
   /* öğrenci simgeleri: her sınıfta her çocuğa farklı bir hayvan */

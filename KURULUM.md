@@ -1,6 +1,6 @@
 # Bilişim Sınıfı — Kurulum Rehberi
 
-Bu klasör üç uygulamayı (Fare Macerası, Kod Macerası, Robot Atölyesi) tek bir öğrenci girişi ve bir öğretmen paneli altında toplar. Kayıtlar ücretsiz Firebase hesabında tutulur, site GitHub Pages'te çalışır. Kurulum bir kez yapılır, yaklaşık 20 dakika sürer.
+Bu klasör dört uygulamayı (Fare Macerası, Kod Macerası, Robot Atölyesi, Dino Taşıma) tek bir öğrenci girişi ve bir öğretmen paneli altında toplar. Kayıtlar ücretsiz Firebase hesabında tutulur, site GitHub Pages'te çalışır. Kurulum bir kez yapılır, yaklaşık 20 dakika sürer.
 
 > Firebase ayarı yapılmadan da site açılır, ama **yerel modda** çalışır. Bu modda kayıtlar yalnızca o bilgisayarın tarayıcısında kalır. Denemek için uygundur.
 
@@ -10,7 +10,7 @@ Bu klasör üç uygulamayı (Fare Macerası, Kod Macerası, Robot Atölyesi) tek
 |---|---|
 | `index.html` | Öğrenci girişi. Sınıf kodu bağlanır, çocuk adına tıklar, uygulamayı seçer |
 | `ogretmen.html` | Öğretmen paneli |
-| `uygulamalar/` | Üç uygulama |
+| `uygulamalar/` | Dört uygulama |
 | `ortak/firebase-ayar.js` | **Firebase bilgilerinizi buraya yapıştıracaksınız** |
 | `ortak/kayit.js` | Kayıt modülü (dokunmanıza gerek yok) |
 | `ortak/uygulamalar.js` | Uygulama ve seviye listesi |
@@ -70,8 +70,8 @@ Bu değerlerin sitede görünmesi normaldir. Firebase web projelerinde bu bilgil
 
 - **İlerleme**: her öğrencinin uygulama başına yıldızı, bitirdiği seviye sayısı, toplam süresi ve son girişi. Bir öğrenciye tıklayınca seviye seviye yıldız, deneme ve ipucu sayıları açılır. Ders sırasında tablo 30 saniyede bir kendiliğinden yenilenir. Tablo CSV olarak indirilip Excel'de açılabilir.
 - **Öğrenci gözünden gör**: tabloda öğrenci adının yanındaki göz simgesi (ya da öğrenci ayrıntısındaki düğme) yeni bir sekmede o öğrencinin ekranını açar. Öğrencinin yıldızları ve robotu görünür, uygulamalar denenebilir. Bu modda hiçbir şey kaydedilmez, ekranın sol altında "Önizleme · kaydedilmez" yazar.
-- **Ders modu**: hangi uygulamaların açık olacağını ve Kod Macerası ile Robot Atölyesi'nde çocukların hangi seviyeye kadar gidebileceğini seçersiniz (ör. "6. seviyeye kadar · Tıkla sonu"). Kilitli seviyeler çocukların ekranında gri ve kilitli görünür. Kapalı bir uygulamayı açan çocuk bir kilit ve menüye dönüş düğmesi görür. **Herkesi beklet** düğmesi bütün uygulamaları kapatır; ders başında açıklama yaparken işe yarar. Değişiklik açık ekranlara en geç 30 saniyede yansır.
-- **Rozetler**: çocuklar 16 rozeti ilerledikçe kendiliğinden kazanır (ilk seviye, bölüm bitirme, robotunu tamamlama, yıldız sayısı, çalışma süresi gibi). Yeni rozet kazanılınca ekranda madalya kutlaması çıkar, öğrenci menüsünde rozet duvarı vardır. Panelde her öğrencinin rozet sayısı ve ayrıntıda rozetleri görünür.
+- **Ders modu**: hangi uygulamaların açık olacağını ve Kod Macerası, Robot Atölyesi ve Dino Taşıma'da çocukların hangi seviyeye kadar gidebileceğini seçersiniz (ör. "6. seviyeye kadar · Tıkla sonu"). Kilitli seviyeler çocukların ekranında gri ve kilitli görünür. Kapalı bir uygulamayı açan çocuk bir kilit ve menüye dönüş düğmesi görür. **Herkesi beklet** düğmesi bütün uygulamaları kapatır; ders başında açıklama yaparken işe yarar. Değişiklik açık ekranlara en geç 30 saniyede yansır.
+- **Rozetler**: çocuklar 18 rozeti ilerledikçe kendiliğinden kazanır (ilk seviye, bölüm bitirme, robotunu tamamlama, yıldız sayısı, çalışma süresi gibi). Yeni rozet kazanılınca ekranda madalya kutlaması çıkar, öğrenci menüsünde rozet duvarı vardır. Panelde her öğrencinin rozet sayısı ve ayrıntıda rozetleri görünür.
 - **Takıldığı yerler**: sınıfın en çok zorlandığı seviyeler ve öğrenci öğrenci takıldığı yerler.
 - **Robot galerisi**: öğrencilerin Robot Atölyesi'nde yaptığı robotlar.
 - **Öğrenciler**: öğrenci ekleme, ad düzeltme, resim değiştirme, silme.

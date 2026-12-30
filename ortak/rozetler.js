@@ -4,15 +4,15 @@
   const bitti = (d, app, id) => { const l = lv(d, app)[id]; return !!(l && l.s); };
   const aralik = (d, app, a, b) => { for (let i = a; i <= b; i++) if (!bitti(d, app, String(i))) return false; return true; };
   const say = (d, app) => Object.values(lv(d, app)).filter(l => l && l.s).length;
-  const yildiz = d => ['fare', 'kod', 'robot'].reduce((t, a) => t + Object.values(lv(d, a)).reduce((u, l) => u + ((l && l.s) || 0), 0), 0);
-  const uc = d => ['fare', 'kod', 'robot'].reduce((t, a) => t + Object.values(lv(d, a)).filter(l => l && l.s === 3).length, 0);
-  const sure = d => ['fare', 'kod', 'robot'].reduce((t, a) => t + ((d && d.apps && d.apps[a] && d.apps[a].time) || 0), 0);
+  const yildiz = d => ['fare', 'kod', 'robot', 'dino'].reduce((t, a) => t + Object.values(lv(d, a)).reduce((u, l) => u + ((l && l.s) || 0), 0), 0);
+  const uc = d => ['fare', 'kod', 'robot', 'dino'].reduce((t, a) => t + Object.values(lv(d, a)).filter(l => l && l.s === 3).length, 0);
+  const sure = d => ['fare', 'kod', 'robot', 'dino'].reduce((t, a) => t + ((d && d.apps && d.apps[a] && d.apps[a].time) || 0), 0);
   const robot = d => (d && d.apps && d.apps.robot && d.apps.robot.extra && d.apps.robot.extra.robot) || null;
   const robotTam = d => { const r = robot(d); return !!(r && r.p && ['ant', 'head', 'body', 'armL', 'armR', 'legs'].every(k => r.p[k])); };
   const FARE = ['tanis', 'move', 'path', 'pop', 'mole', 'lr', 'dbl', 'dive', 'feed', 'shadow', 'puzzle', 'rmenu', 'chest'];
 
   window.ROZETLER = [
-    { id: 'ilk', ad: 'İlk Adım', ikon: '👣', renk: '#60a5fa', ipucu: 'Herhangi bir seviyeyi bitir', k: d => say(d, 'fare') + say(d, 'kod') + say(d, 'robot') > 0 },
+    { id: 'ilk', ad: 'İlk Adım', ikon: '👣', renk: '#60a5fa', ipucu: 'Herhangi bir seviyeyi bitir', k: d => say(d, 'fare') + say(d, 'kod') + say(d, 'robot') + say(d, 'dino') > 0 },
     { id: 'fare5', ad: 'Fare Kaşifi', ikon: '🖱️', renk: '#fb923c', ipucu: "Fare Macerası'nda 5 durak bitir", k: d => say(d, 'fare') >= 5 },
     { id: 'fareTam', ad: 'Fare Ustası', ikon: '🗝️', renk: '#f97316', ipucu: "Fare Macerası'nın bütün duraklarını bitir", k: d => FARE.every(id => bitti(d, 'fare', id)) },
     { id: 'kodTikla', ad: 'Tıklama Ustası', ikon: '👆', renk: '#ff8a3d', ipucu: "Kod Macerası'nda Tıkla bölümünü bitir", k: d => aralik(d, 'kod', 0, 5) },
@@ -23,6 +23,8 @@
     { id: 'robotSus', ad: 'Süslü Robot', ikon: '🎨', renk: '#ec4899', ipucu: 'Robotuna isim ve en az 2 çıkartma ekle', k: d => { const r = robot(d); return !!(r && r.name && Array.isArray(r.st) && r.st.length >= 2); } },
     { id: 'robotGit', ad: 'Şarj Ustası', ikon: '🔋', renk: '#16a34a', ipucu: "Robot Atölyesi'nde Git bölümünü bitir", k: d => aralik(d, 'robot', 0, 13) },
     { id: 'robotTasi', ad: 'Taşıma Ustası', ikon: '📦', renk: '#a16207', ipucu: "Robot Atölyesi'nde Taşı bölümünü bitir", k: d => aralik(d, 'robot', 14, 27) },
+    { id: 'dino5', ad: 'Dino Bakıcısı', ikon: '🦕', renk: '#1d6a42', ipucu: "Dino Taşıma'da 5 bölüm bitir", k: d => say(d, 'dino') >= 5 },
+    { id: 'dinoTam', ad: 'Dino Kurtarıcı', ikon: '🌋', renk: '#ea580c', ipucu: "Dino Taşıma'nın bütün bölümlerini bitir", k: d => aralik(d, 'dino', 0, 9) },
     { id: 'yildiz10', ad: 'Yıldız Toplayıcı', ikon: '⭐', renk: '#eab308', ipucu: '10 yıldız topla', k: d => yildiz(d) >= 10 },
     { id: 'yildiz50', ad: 'Yıldız Avcısı', ikon: '🌟', renk: '#ca8a04', ipucu: '50 yıldız topla', k: d => yildiz(d) >= 50 },
     { id: 'yildiz100', ad: 'Süper Yıldız', ikon: '💫', renk: '#7c3aed', ipucu: '100 yıldız topla', k: d => yildiz(d) >= 100 },
